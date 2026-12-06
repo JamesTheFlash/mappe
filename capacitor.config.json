@@ -1,0 +1,9 @@
+{
+  "appId": "it.mappe.app",
+  "appName": "Mappe",
+  "webDir": "www",
+  "backgroundColor": "#1c1c1e",
+  "android": {
+    "allowMixedContent": false
+  }
+}

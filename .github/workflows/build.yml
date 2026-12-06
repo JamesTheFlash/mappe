@@ -1,0 +1,68 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Installa dipendenze
+        run: npm install
+
+      - name: MapLibre in locale (serve per aprire l'app offline)
+        run: |
+          mkdir -p www/lib
+          cp node_modules/maplibre-gl/dist/maplibre-gl.js node_modules/maplibre-gl/dist/maplibre-gl.css www/lib/
+
+      - name: Crea progetto Android
+        run: npx cap add android
+
+      - name: Icone
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#1c1c1e' --iconBackgroundColorDark '#1c1c1e' || echo "icone di default"
+
+      - name: Colore barra di stato
+        run: |
+          f=android/app/src/main/res/values/colors.xml
+          [ -f "$f" ] && sed -i 's/#303F9F/#1c1c1e/;s/#3F51B5/#1c1c1e/' "$f" || true
+
+      - name: Sync
+        run: npx cap sync android
+
+      - name: Compila APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rinomina APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Mappe.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mappe-apk
+          path: Mappe.apk
+
+      - name: Pubblica release "latest"
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Mappe (ultima build)
+          files: Mappe.apk
+          make_latest: true
