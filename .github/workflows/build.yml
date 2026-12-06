@@ -36,7 +36,7 @@ jobs:
 
       - name: Plugin nativo Isola Dinamica (Xiaomi)
         run: |
-          cp native/android/*.java android/app/src/main/java/it/mappe/app/
+          cp native/java/*.java android/app/src/main/java/it/mappe/app/
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
 
       - name: Icone
