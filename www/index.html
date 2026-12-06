@@ -697,9 +697,9 @@ function renderPlace(p){if(p.custom)return renderPin(p);const t=p.tags||{};
  '<div class="card" style="margin-top:16px">'+(addr?'<div class="krow"><div><small>Indirizzo</small>'+esc(addr)+'</div></div>':'')+(hours?'<div class="krow"><div><small>Orari di apertura</small><span style="white-space:pre-line">'+esc(ohLines(hours))+'</span></div></div>':'')+(phone?'<div class="krow"><div><small>Telefono</small><span class="b">'+esc(phone)+'</span></div></div>':'')+(web?'<div class="krow"><div><small>Sito web</small><span class="b">'+esc(web.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))+'</span></div></div>':'')+'</div>'+
  '<div class="card"><div class="krow" id="kShare"><span class="b">'+ic(IC.share,22)+'</span>Condividi</div><div class="krow" id="kFav"><span class="b">'+ic(IC.heart,22)+'</span>'+(isFav(p)?'Rimuovi dai preferiti':'Aggiungi ai preferiti')+'</div><div class="krow red" id="kRep">'+ic(IC.flag,22)+'Segnala un problema</div></div>';
  $('#pc').onclick=closePlace;$('#aGo').onclick=()=>openDirections(p);
- $('#kShare').onclick=async()=>{const url='https://www.openstreetmap.org/?mlat='+p.lat+'&mlon='+p.lon+'#map=18/'+p.lat+'/'+p.lon;try{if(navigator.share)await navigator.share({title:p.name,text:p.name+(addr?' – '+addr:''),url});else{await navigator.clipboard.writeText(url);toast('Link copiato')}}catch(e){}};
+ $('#kShare').onclick=async()=>{const url='https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lon;try{if(navigator.share)await navigator.share({title:p.name,text:p.name+(addr?' – '+addr:''),url});else{await navigator.clipboard.writeText(url);toast('Link copiato')}}catch(e){}};
  $('#kFav').onclick=()=>{toggleFav(p);renderPlace(p)};
- $('#kRep').onclick=()=>window.open('https://www.openstreetmap.org/note/new#map=19/'+p.lat+'/'+p.lon,'_blank');renderDesc(p);renderPhotos(p)}
+ $('#kRep').onclick=()=>window.open('https://www.google.com/maps/place/'+p.lat+','+p.lon,'_blank');renderDesc(p);renderPhotos(p)}
 const PINSVG='<svg viewBox="0 0 60 72" width="60" height="72"><defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f26a4b"/><stop offset="1" stop-color="#c5372a"/></linearGradient></defs><path d="M22 50 30 64 38 50z" fill="#c9402f"/><circle cx="30" cy="30" r="27" fill="url(#rg)" stroke="#33201f" stroke-opacity=".55" stroke-width="3"/><circle cx="30" cy="22" r="7.2" fill="#0d0d10"/><rect x="27.6" y="27" width="4.8" height="19" rx="2.4" fill="#0d0d10"/><circle cx="30" cy="67" r="3.4" fill="#e5533a" stroke="#6b2018" stroke-width="1"/></svg>';
 function mkMarker(inner,w,h){const el=document.createElement('div');el.className='mk';el.style.cssText='width:'+w+'px;height:'+h+'px';el.appendChild(inner);return el}
 function dropOld(){const o=pinMarker;pinMarker=null;if(o){const c=o.getElement().firstChild;if(c)c.classList.add('out');setTimeout(()=>o.remove(),190)}}
@@ -728,7 +728,7 @@ function renderPin(p){const l1=p.street?(p.street+(p.hn?' '+p.hn:'')):'',l2=[p.p
  '<div class="card"><div class="krow" id="kShare"><span class="b">'+ic(IC.share,22)+'</span>Condividi</div><div class="krow red" id="kDel">'+ic(IC.x,22)+'Rimuovi</div></div>';
  $('#pc').onclick=closePlace;$('#kDel').onclick=closePlace;$('#aGo').onclick=()=>openDirections(p);const g2=$('#kGo2');if(g2)g2.onclick=()=>openDirections(p);
  $('#kLL').onclick=async()=>{try{await navigator.clipboard.writeText(p.lat.toFixed(6)+', '+p.lon.toFixed(6));toast('Coordinate copiate')}catch(e){}};
- $('#kShare').onclick=async()=>{const url='https://www.openstreetmap.org/?mlat='+p.lat+'&mlon='+p.lon+'#map=18/'+p.lat+'/'+p.lon;try{if(navigator.share)await navigator.share({title:p.name,url});else{await navigator.clipboard.writeText(url);toast('Link copiato')}}catch(e){}}}
+ $('#kShare').onclick=async()=>{const url='https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lon;try{if(navigator.share)await navigator.share({title:p.name,url});else{await navigator.clipboard.writeText(url);toast('Link copiato')}}catch(e){}}}
 async function dropPin(ll){const p={id:'pin:'+ll.lat.toFixed(5)+','+ll.lng.toFixed(5),name:'Posizione contrassegnata',lat:ll.lat,lon:ll.lng,key:'place',val:'pin',g:'pin',custom:true,district:'',city:''};
  try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}
  openPlace(p);
@@ -881,11 +881,17 @@ function onGps(pos){const c=pos.coords;if(c.accuracy>150&&kf)return;
 function onGpsErr(e){if(e.code===1){alertBox('Posizione non disponibile','Consenti l’accesso alla posizione nelle impostazioni per vedere dove ti trovi e calcolare i percorsi. Le altre funzioni continuano a funzionare.')}else toast('Segnale GPS debole','Non riesco a determinare la tua posizione.')}
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());let gpsOn=false;
 const Island=(NATIVE&&CAP.registerPlugin)?CAP.registerPlugin('Island'):null;let isl={ok:null,last:0,key:'',pend:null,exp:-1};
-async function islandStart(){if(!Island)return;try{const s=await Island.ensure();isl.ok=!!s.notif;
+const ISD=[];const isd=m=>ISD.push(m);
+function isdShow(){const m=$('#modal');m.innerHTML='<div class="mb"><div class="between"><div class="title">Diagnostica notifiche</div><button class="xbtn" id="mx">'+ic(IC.x,18)+'</button></div><pre style="white-space:pre-wrap;font-size:13px;user-select:text;margin-top:12px">'+esc(ISD.join('\n'))+'</pre></div>';m.classList.add('on');$('#mx').onclick=()=>m.classList.remove('on');m.onclick=e=>{if(e.target===m)m.classList.remove('on')}}
+async function islandStart(){ISD.length=0;isl.sent=false;isl.shown=false;isd('NATIVE='+NATIVE+' · plugin='+(Island?'registrato':'ASSENTE'));
+ clearTimeout(isl.dt);isl.dt=setTimeout(()=>{if(!isl.sent&&!isl.shown){isl.shown=true;isd('Nessuna conferma dopo 7 s (ok='+isl.ok+')');isdShow()}},7000);
+ if(!Island)return;
+ try{const s=await Island.ensure();isd('ensure: '+JSON.stringify(s));isl.ok=!!s.notif;
  if(!s.notif){toast('Notifiche disattivate','Attivale per vedere la navigazione nell’isola dinamica.');if(!store.get('islSet',0)){store.set('islSet',1);setTimeout(()=>{try{Island.openSettings()}catch(e){}},1800)}}
  else if((s.island||s.ver>0)&&!s.focus&&store.get('islHint',0)<2){store.set('islHint',store.get('islHint',0)+1);{toast('Attiva l’isola per Mappe','Nelle impostazioni notifiche di Mappe abilita «Notifiche in primo piano» (HyperIsland) e «Notifiche fluttuanti».');try{Island.openSettings()}catch(e){}}}
- if(isl.ok&&isl.pend){const o=isl.pend;isl.pend=null;isl.key='';islandPush(o)}}catch(e){toast('Errore notifiche',String((e&&e.message)||e))}}
-function islandPush(o){if(!Island)return;if(!isl.ok){isl.pend=o;return}const k=o.dist+'|'+o.text+'|'+o.rot+'|'+o.sub,t=Date.now();if(k===isl.key||t-isl.last<1500)return;isl.key=k;isl.last=t;Island.update(o).catch(e=>{if(Date.now()-(isl.errT||0)>20000){isl.errT=Date.now();toast('Notifica non inviata',String((e&&e.message)||e))}})}
+ if(isl.ok&&isl.pend){const o=isl.pend;isl.pend=null;isl.key='';islandPush(o)}}catch(e){isd('ensure errore: '+String((e&&e.message)||e));if(!isl.shown){isl.shown=true;isdShow()}}}
+function islandPush(o){if(!Island)return;if(!isl.ok){isl.pend=o;return}const k=o.dist+'|'+o.text+'|'+o.rot+'|'+o.sub,t=Date.now();if(k===isl.key||t-isl.last<1500)return;isl.key=k;isl.last=t;
+ Island.update(o).then(()=>{if(!isl.sent){isl.sent=true;isd('update ok');toast('Notifica di navigazione inviata')}}).catch(e=>{isd('update errore: '+String((e&&e.message)||e));if(!isl.shown){isl.shown=true;isdShow()}})}
 function islandStop(){if(!Island)return;isl.key='';isl.pend=null;isl.exp=-1;try{Island.stop()}catch(e){}}
 async function startGps(){if(gpsOn)return;
  if(NATIVE&&CAP.Plugins&&CAP.Plugins.Geolocation){const G=CAP.Plugins.Geolocation;
