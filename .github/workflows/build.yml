@@ -50,11 +50,24 @@ jobs:
       - name: Sync
         run: npx cap sync android
 
-      - name: Compila APK
+      - name: Mirror Maven (evita errori 429 di Maven Central)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'EOG'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          beforeSettings { it.pluginManagement.repositories { maven { url mirror }; gradlePluginPortal(); google() } }
+          allprojects { buildscript.repositories { maven { url mirror } } ; repositories { maven { url mirror } } }
+          EOG
+
+      - name: Compila APK (con nuovi tentativi)
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          for i in 1 2 3 4; do
+            ./gradlew assembleDebug --no-daemon && exit 0
+            echo "Tentativo $i fallito, riprovo tra 45 s…"; sleep 45
+          done
+          exit 1
 
       - name: Rinomina APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Mappe.apk
