@@ -138,6 +138,8 @@ public class IslandPlugin extends Plugin {
                 .setOnlyAlertOnce(true)
                 .setCategory(Notification.CATEGORY_NAVIGATION);
 
+            String json = null;
+            try {
             Bundle extras = new Bundle();
             Bundle pics = new Bundle();
             pics.putParcelable("miui.focus.pic_imageText", big);
@@ -170,10 +172,11 @@ public class IslandPlugin extends Plugin {
                 .put("aodTitle", dist + " · " + text)
                 .put("param_island", island)
                 .put("baseInfo", new JSONObject().put("title", dist).put("content", text).put("colorTitle", "#2F6BFF").put("type", 2));
-            String json = new JSONObject().put("param_v2", v2).toString();
+            json = new JSONObject().put("param_v2", v2).toString();
+            } catch (Throwable x) { /* parte Xiaomi opzionale: la notifica normale parte comunque */ }
 
             Notification n = b.build();
-            n.extras.putString("miui.focus.param", json);
+            if (json != null) n.extras.putString("miui.focus.param", json);
             nm.notify(ID, n);
             call.resolve();
         } catch (Throwable e) {
