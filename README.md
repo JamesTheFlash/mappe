@@ -21,8 +21,16 @@ Modifica `www/index.html` e rilancia `bash push.sh`.
 - Offline funzionano mappa, zoom, 3D e posizione GPS. Ricerca, percorsi, Look Around e foto dei monumenti richiedono Internet.
 - La libreria MapLibre viene copiata in `www/lib/` dal workflow (non più da CDN), così l'app si apre anche senza rete.
 
-## Isola dinamica Xiaomi (v1.2)
-- Durante la navigazione l'app pubblica una notifica "in primo piano" (`miui.focus.param`) con distanza, manovra, tempo e arrivo.
+## Isola dinamica Xiaomi (v1.2, chiarita in v1.3)
+- Durante la navigazione l'app pubblica una notifica "in primo piano" (`miui.focus.param`) con distanza, manovra, tempo e arrivo. Il codice segue il protocollo ufficiale Xiaomi.
+- **Perché "Mappe" non compare in Impostazioni → Xiaomi HyperIsland:** quell'elenco mostra solo le app autorizzate da Xiaomi (lista bianca per nome pacchetto). Non è un errore di configurazione dell'app: un'app non in lista pubblica una normale notifica di navigazione.
+- Strade possibili:
+  1. **Hyper Bridge** (gratis, Google Play): legge la notifica di navigazione di Mappe e la mostra nell'isola. Servono "Accesso alle notifiche", batteria "Nessuna restrizione" e blocco nelle app recenti; poi si sceglie Mappe tra le app.
+  2. **Autorizzazione ufficiale**: email a `mipush-permission@xiaomi.com` con oggetto "【申请开通小米焦点通知使用权限】-aammgg-Mappe" (nome app, pacchetto `it.mappe.app`, scenario, screenshot, ente). Xiaomi la concede di norma ad app pubblicate, non è garantita per un APK di debug.
 - Il plugin nativo è in `native/java/` e il workflow lo copia nel progetto Android.
-- Su HyperOS: Impostazioni → App → Mappe → Notifiche → attiva le notifiche e le notifiche in primo piano.
-- Xiaomi può limitare l'isola alle app approvate: in quel caso compare una normale notifica di navigazione.
+
+## Novità v1.3
+- **Descrizione del luogo** (da Wikipedia in italiano) con "Altro" e link alla voce; compare per monumenti, musei, chiese, parchi ecc.
+- **Orari**: scelta più precisa dell'elemento OSM (scarta fermate/stazioni omonime, completa dagli omonimi vicini, cerca per Wikidata); se mancano, legge gli orari dal sito ufficiale (JSON-LD, solo app nativa). Mostra "Chiude alle…" / "Apre…".
+- **Look Around**: dal tutto schermo il pulsante di riduzione porta alla vista divisa (come Apple) con il binocolo che compare con animazione e la scheda del luogo ridotta in basso. Ruotando la mappa la vista Street View si orienta di conseguenza e il cerchietto in alto a destra mostra N/NE/E/…
+- **Mappa dezoomata**: vette con quota (es. "Corno Grande 2912 m"), parchi nazionali con icona verde, etichette dei Paesi in lilla, rilievo più marcato.
