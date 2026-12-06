@@ -34,3 +34,9 @@ Modifica `www/index.html` e rilancia `bash push.sh`.
 - **Orari**: scelta più precisa dell'elemento OSM (scarta fermate/stazioni omonime, completa dagli omonimi vicini, cerca per Wikidata); se mancano, legge gli orari dal sito ufficiale (JSON-LD, solo app nativa). Mostra "Chiude alle…" / "Apre…".
 - **Look Around**: dal tutto schermo il pulsante di riduzione porta alla vista divisa (come Apple) con il binocolo che compare con animazione e la scheda del luogo ridotta in basso. Ruotando la mappa la vista Street View si orienta di conseguenza e il cerchietto in alto a destra mostra N/NE/E/…
 - **Mappa dezoomata**: vette con quota (es. "Corno Grande 2912 m"), parchi nazionali con icona verde, etichette dei Paesi in lilla, rilievo più marcato.
+
+## Novità v1.4
+- **Orari**: il parser capisce i periodi stagionali (`Mar 16-Oct 31 08:30-19:15`) e le date singole (`Dec 25 off`); Overpass usa 3 server alternativi e riprova se uno fallisce.
+- **Foto**: striscia di foto (tag OSM, immagine principale di Wikipedia, foto geolocalizzate di Wikimedia Commons) sotto i pulsanti.
+- **Isola**: `islandProperty` ora è anche al livello di `param_v2` come nello schema Xiaomi, più le chiavi Android 16. Per vederla: Impostazioni → Notifiche → Mappe → abilita «Notifiche in primo piano»/HyperIsland e «Notifiche fluttuanti».
+- Look Around resta gratuito (nessuna chiave API).

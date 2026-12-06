@@ -143,6 +143,9 @@ public class IslandPlugin extends Plugin {
             pics.putParcelable("miui.focus.pic_imageText", big);
             pics.putParcelable("miui.focus.pic_ticker", big);
             extras.putBundle("miui.focus.pics", pics);
+            // Android 16 "Live Updates" (notifica promossa): HyperOS 3 su Android 16 puo' mostrarla in isola anche senza lista bianca
+            extras.putBoolean("android.requestPromotedOngoing", true);
+            extras.putString("android.shortCriticalText", dist.length() > 7 ? dist.substring(0, 7) : dist);
             b.addExtras(extras);
 
             JSONObject pic = new JSONObject().put("type", 1).put("pic", "miui.focus.pic_imageText");
@@ -158,6 +161,7 @@ public class IslandPlugin extends Plugin {
                 .put("smallIslandArea", new JSONObject().put("picInfo", pic));
             JSONObject v2 = new JSONObject()
                 .put("protocol", 1)
+                .put("islandProperty", 1)
                 .put("business", "navigation")
                 .put("enableFloat", expand)
                 .put("updatable", true)
