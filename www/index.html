@@ -692,7 +692,7 @@ function startNav(route){clearPin();bubbles.forEach(b=>b.remove());bubbles=[];ma
  const mode=dir?dir.mode:'auto';nav={route,mode,idx:0,mute:false,off:0,lastRe:0,spoken:{},follow:true,sim:null,dest:dir?dir.stops[dir.stops.length-1]:null,mi:1,done:false};view='nav';
  sheet.style.transform='translateY(110%)';$('#navtop').classList.add('on');$('#navbar').classList.add('on');placeLegal();lockScreen();
  map.easeTo({pitch:60,zoom:17.2,duration:1000,padding:{top:app.clientHeight*.38,bottom:130,left:0,right:0}});
- speak(route.mans[0]&&route.mans[0].text);
+ speak(route.mans[0]&&route.mans[0].text);islandStart();
  if(!me||!navigator.geolocation){toast('GPS non disponibile','Avvio una simulazione lungo il percorso.');startSim()}else{if(!me.t||Date.now()-me.t>20000){toast('In attesa del segnale GPS…','Simulazione se non arriva una posizione.');nav.simTimer=setTimeout(()=>{if(nav&&(!me||Date.now()-me.t>20000))startSim()},8000)}onFix(me)}
  renderNavBar()}
 function startSim(){if(!nav||nav.sim)return;const sp={auto:16,pedestrian:5,bicycle:8}[nav.mode]||10;let d=0;const r=nav.route;nav.sim=setInterval(()=>{d+=sp;const tot=r.cum[r.cum.length-1];if(d>=tot)d=tot;let k=0;while(k<r.cum.length-2&&r.cum[k+1]<d)k++;const a=r.coords[k],b=r.coords[k+1],sl=r.cum[k+1]-r.cum[k]||1,t=Math.min(1,(d-r.cum[k])/sl);const lon=a[0]+(b[0]-a[0])*t,lat=a[1]+(b[1]-a[1])*t;const hd=Math.atan2((b[0]-a[0])*Math.cos(lat*rad),b[1]-a[1])/rad;setMe({lat,lon,hdg:(hd+360)%360,t:Date.now(),sim:true});onFix(me)},1000)}
@@ -706,7 +706,8 @@ function onFix(pos){if(!nav||nav.done||!pos)return;const r=nav.route,s=snapRoute
  if(dm<=ann&&!nav.spoken[k+'p']){nav.spoken[k+'p']=1;speak(isDest(m.type)?m.pre:(dm>60?'Tra '+(dm<1000?Math.round(dm/10)*10+' metri':(dm/1000).toFixed(1).replace('.',',')+' chilometri')+', ':'')+m.pre.replace(/^./,c=>dm>60?c.toLowerCase():c))}
  if(remain<(nav.mode==='auto'?30:15)){nav.done=true;speak('Sei arrivato a destinazione.');toast('Sei arrivato',nav.dest?nav.dest.name:'');setTimeout(()=>{if(nav)endNav()},5000)}
  $('#navtop').innerHTML=arrowSvg(m.type)+'<div><div class="d">'+(isDest(m.type)?'Arrivo':fmtNav(dm))+'</div><div class="x">'+esc(m.text)+'</div></div>';
- const secs=r.time*(remain/(tot||1));const eta=fmtTime(new Date(Date.now()+secs*1000));const nb=$('#nbT');if(nb){nb.textContent=fmtDur(secs);$('#nbD').textContent=fmtDist(remain);$('#nbE').textContent=eta}
+ const secs=r.time*(remain/(tot||1));const eta=fmtTime(new Date(Date.now()+secs*1000));
+ islandPush({dist:isDest(m.type)?'Arrivo':fmtNav(dm),text:m.text,sub:fmtDur(secs)+' · '+fmtDist(remain)+' · '+eta,rot:manRot(m.type),expand:(dm<=ann&&isl.exp!==k)?(isl.exp=k,true):false});const nb=$('#nbT');if(nb){nb.textContent=fmtDur(secs);$('#nbD').textContent=fmtDist(remain);$('#nbE').textContent=eta}
  if(nav.follow){const hd=pos.hdg!=null?pos.hdg:(Math.atan2((r.coords[Math.min(s.i+1,r.coords.length-1)][0]-r.coords[s.i][0])*Math.cos(pos.lat*rad),r.coords[Math.min(s.i+1,r.coords.length-1)][1]-r.coords[s.i][1])/rad+360)%360;
   map.easeTo({center:[s.d<40?s.lon:pos.lon,s.d<40?s.lat:pos.lat],bearing:hd,pitch:60,zoom:nav.mode==='auto'?17:17.8,duration:900,easing:x=>x,essential:true})}}
 async function reroute(pos){nav.lastRe=Date.now();nav.off=0;speak('Ricalcolo del percorso');toast('Ricalcolo del percorso…');try{/* ricalcolo verso la destinazione finale (le tappe intermedie già superate vengono ignorate) */const dst=nav.dest?{lat:nav.dest.lat,lon:nav.dest.lon}:null;if(!dst)return;const rs=await getRoutes([{lat:pos.lat,lon:pos.lon},dst],nav.mode,dir?dir.avoid:{},0);if(!nav)return;nav.route=rs[0];nav.idx=0;nav.mi=1;nav.spoken={};map.getSource('routes').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{i:0,sel:1},geometry:{type:'LineString',coordinates:rs[0].coords}}]});onFix(pos)}catch(e){netError('Impossibile ricalcolare il percorso.')}}
@@ -714,7 +715,7 @@ function renderNavBar(){const nb=$('#navbar');nb.innerHTML='<div class="s"><div>
  $('#nbA').onclick=()=>{nav.mute=!nav.mute;if(nav.mute&&window.speechSynthesis)speechSynthesis.cancel();$('#nbA').innerHTML=ic(nav.mute?IC.mute:IC.vol,22)};$('#nbF').onclick=endNav;
  $('#nbL').onclick=()=>{const m=$('#modal');m.innerHTML='<div class="mb"><div class="between"><div class="title">Passi</div><button class="xbtn" id="mx">'+ic(IC.x,18)+'</button></div>'+nav.route.mans.map(x=>'<div class="stepl">'+arrowSvg(x.type).replace('class="ar"','').replace('fill="#fff"','fill="currentColor"')+'<div>'+esc(x.text)+'<small>'+(x.len?fmtDist(x.len):'')+'</small></div></div>').join('')+'</div>';m.classList.add('on');$('#mx').onclick=()=>m.classList.remove('on');m.onclick=e=>{if(e.target===m)m.classList.remove('on')}};
  if(me)onFix(me)}
-function endNav(){if(!nav)return;clearInterval(nav.sim);clearTimeout(nav.simTimer);nav=null;try{speechSynthesis.cancel()}catch(e){}try{wl&&wl.release()}catch(e){}wl=null;$('#navtop').classList.remove('on');$('#navbar').classList.remove('on');$('#recenter').style.display='none';clearRoutes();dir=null;calcId++;pickCb=null;view='search';
+function endNav(){if(!nav)return;islandStop();clearInterval(nav.sim);clearTimeout(nav.simTimer);nav=null;try{speechSynthesis.cancel()}catch(e){}try{wl&&wl.release()}catch(e){}wl=null;$('#navtop').classList.remove('on');$('#navbar').classList.remove('on');$('#recenter').style.display='none';clearRoutes();dir=null;calcId++;pickCb=null;view='search';
  map.easeTo({pitch:0,bearing:0,padding:{top:0,bottom:0,left:0,right:0},duration:700});renderSearch();setSnap('mid');if(me)setMe(me)}
 $('#recenter').onclick=()=>{if(nav){nav.follow=true;$('#recenter').style.display='none';if(me)onFix(me)}};
 
@@ -745,6 +746,13 @@ function onGps(pos){const c=pos.coords;if(c.accuracy>150&&kf)return;
  if(nav){clearTimeout(nav.simTimer);onFix(p);return}}
 function onGpsErr(e){if(e.code===1){alertBox('Posizione non disponibile','Consenti l’accesso alla posizione nelle impostazioni per vedere dove ti trovi e calcolare i percorsi. Le altre funzioni continuano a funzionare.')}else toast('Segnale GPS debole','Non riesco a determinare la tua posizione.')}
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());let gpsOn=false;
+const Island=(NATIVE&&CAP.registerPlugin)?CAP.registerPlugin('Island'):null;let isl={ok:null,last:0,key:'',pend:null,exp:-1};
+async function islandStart(){if(!Island)return;try{const s=await Island.ensure();isl.ok=!!s.notif;
+ if(!s.notif){toast('Notifiche disattivate','Attivale per vedere la navigazione nell’isola dinamica.');if(!store.get('islSet',0)){store.set('islSet',1);setTimeout(()=>{try{Island.openSettings()}catch(e){}},1800)}}
+ else if(s.island&&!s.focus)toast('Isola dinamica non attiva','Impostazioni → Notifiche → Mappe → abilita le notifiche in primo piano.');
+ if(isl.ok&&isl.pend){const o=isl.pend;isl.pend=null;isl.key='';islandPush(o)}}catch(e){}}
+function islandPush(o){if(!Island)return;if(!isl.ok){isl.pend=o;return}const k=o.dist+'|'+o.text+'|'+o.rot+'|'+o.sub,t=Date.now();if(k===isl.key||t-isl.last<1500)return;isl.key=k;isl.last=t;Island.update(o).catch(()=>{})}
+function islandStop(){if(!Island)return;isl.key='';isl.pend=null;isl.exp=-1;try{Island.stop()}catch(e){}}
 async function startGps(){if(gpsOn)return;
  if(NATIVE&&CAP.Plugins&&CAP.Plugins.Geolocation){const G=CAP.Plugins.Geolocation;
   try{const r=await G.requestPermissions({permissions:['location']});if(r.location!=='granted'&&r.coarseLocation!=='granted'){onGpsErr({code:1});return}}catch(e){}

@@ -20,3 +20,9 @@ Modifica `www/index.html` e rilancia `bash push.sh`.
 - Scarica tile vettoriali (zoom 0–14), rilievo e font della zona inquadrata; restano nella cache dell'app.
 - Offline funzionano mappa, zoom, 3D e posizione GPS. Ricerca, percorsi, Look Around e foto dei monumenti richiedono Internet.
 - La libreria MapLibre viene copiata in `www/lib/` dal workflow (non più da CDN), così l'app si apre anche senza rete.
+
+## Isola dinamica Xiaomi (v1.2)
+- Durante la navigazione l'app pubblica una notifica "in primo piano" (`miui.focus.param`) con distanza, manovra, tempo e arrivo.
+- Il plugin nativo è in `native/android/` e il workflow lo copia nel progetto Android.
+- Su HyperOS: Impostazioni → App → Mappe → Notifiche → attiva le notifiche e le notifiche in primo piano.
+- Xiaomi può limitare l'isola alle app approvate: in quel caso compare una normale notifica di navigazione.

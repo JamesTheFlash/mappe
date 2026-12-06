@@ -34,6 +34,11 @@ jobs:
       - name: Crea progetto Android
         run: npx cap add android
 
+      - name: Plugin nativo Isola Dinamica (Xiaomi)
+        run: |
+          cp native/android/*.java android/app/src/main/java/it/mappe/app/
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+
       - name: Icone
         run: npx capacitor-assets generate --android --iconBackgroundColor '#1c1c1e' --iconBackgroundColorDark '#1c1c1e' || echo "icone di default"
 
