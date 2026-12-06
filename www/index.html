@@ -55,7 +55,7 @@ body.hi .maplibregl-ctrl-scale{opacity:1}
 #lk.rdy iframe{opacity:1}
 #lk .sp{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
 #lk.rdy .sp{display:none}
-#lk i{position:absolute;left:11px;bottom:9px;color:#fff;display:flex;filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
+#lk i{position:absolute;left:11px;bottom:8px;color:#fff;display:flex;filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
 #lk button{position:absolute;inset:0;width:100%;height:100%}
 #sv{position:absolute;inset:0;z-index:70;background:#000;display:none}
 #sv.on{display:block;animation:svin .36s cubic-bezier(.2,.8,.2,1) both}
@@ -603,7 +603,7 @@ async function dropPin(ll){const p={id:'pin:'+ll.lat.toFixed(5)+','+ll.lng.toFix
    const line=addrOf(p,{});const sh=p.street?(p.street+(p.hn?' '+p.hn:'')):(n.name||'');p.name=sh||fmtLL(p)}else{p.name=fmtLL(p);p.geo=false}
   if(view==='place')renderPlace(p)}catch(e){if(placeSel===p){p.name=fmtLL(p);p.geo=false;if(view==='place')renderPlace(p)}}}
 const svURL=p=>'https://www.google.com/maps?q=&layer=c&cbll='+p.lat.toFixed(6)+','+p.lon.toFixed(6)+'&cbp=12,0,0,0,0&output=svembed';
-function initLook(){lk=document.createElement('div');lk.id='lk';lk.innerHTML='<div class="sp"></div><i><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path fill-rule="nonzero" d="M2 15.5a5 5 0 1 1 10 0a5 5 0 1 1-10 0zM4.5 15.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0zM12 15.5a5 5 0 1 1 10 0a5 5 0 1 1-10 0zM14.5 15.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0zM3.5 4h5v7h-5zM15.5 4h5v7h-5zM9 8h6v4H9z"/></svg></i><button aria-label="Street View"></button>';app.appendChild(lk);lk.querySelector('button').onclick=()=>{if(lkP)openStreetView(lkP)}}
+function initLook(){lk=document.createElement('div');lk.id='lk';lk.innerHTML='<div class="sp"></div><i><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path fill-rule="evenodd" d="M5.6 3.2H8.6Q9.8 3.2 10 4.4L11.4 12.2L11.6 15.6A5 5 0 0 1 1.6 15.6L3.9 4.6Q4.2 3.2 5.6 3.2ZM18.4 3.2H15.4Q14.2 3.2 14 4.4L12.6 12.2L12.4 15.6A5 5 0 0 0 22.4 15.6L20.1 4.6Q19.8 3.2 18.4 3.2ZM11.4 8h1.2v4h-1.2ZM4 15.6a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0ZM14.8 15.6a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0Z"/></svg></i><button aria-label="Street View"></button>';app.appendChild(lk);lk.querySelector('button').onclick=()=>{if(lkP)openStreetView(lkP)}}
 function placeLook(vis){lkbPlace(vis);if(!lk)return;const show=view==='place'&&placeSel&&lkP&&snap!=='full';lk.classList.toggle('on',!!show);const v=vis!=null?vis:visH();lk.style.bottom=(Math.min(v,app.clientHeight*.62)+26)+'px'}
 function showLook(p){if(!lk)initLook();lkP=p;const tok=++lkTok;lk.classList.remove('rdy');const old=lk.querySelector('iframe');if(old)old.remove();placeLook();
  setTimeout(()=>{if(tok!==lkTok)return;const f=document.createElement('iframe');f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.referrerPolicy='no-referrer-when-downgrade';f.onload=()=>setTimeout(()=>{if(tok===lkTok)lk.classList.add('rdy')},900);f.src=svURL(p);lk.insertBefore(f,lk.firstChild)},340)}
@@ -866,7 +866,7 @@ async function init(){
  const l=document.createElement('style');document.head.appendChild(l);
 }
 /* ============ Look Around (modalità binocolo) + monumenti ============ */
-const BINO=(s,c)=>'<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="'+(c||'currentColor')+'"><path fill-rule="nonzero" d="M2 15.5a5 5 0 1 1 10 0a5 5 0 1 1-10 0zM4.5 15.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0zM12 15.5a5 5 0 1 1 10 0a5 5 0 1 1-10 0zM14.5 15.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0zM3.5 4h5v7h-5zM15.5 4h5v7h-5zM9 8h6v4H9z"/></svg>';
+const BINO=(s,c)=>'<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="'+(c||'currentColor')+'"><path fill-rule="evenodd" d="M5.6 3.2H8.6Q9.8 3.2 10 4.4L11.4 12.2L11.6 15.6A5 5 0 0 1 1.6 15.6L3.9 4.6Q4.2 3.2 5.6 3.2ZM18.4 3.2H15.4Q14.2 3.2 14 4.4L12.6 12.2L12.4 15.6A5 5 0 0 0 22.4 15.6L20.1 4.6Q19.8 3.2 18.4 3.2ZM11.4 8h1.2v4h-1.2ZM4 15.6a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0ZM14.8 15.6a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0Z"/></svg>';
 const SVG_S='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">';
 const IC_EXP=SVG_S+'<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
 const IC_COL=SVG_S+'<path d="M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7"/></svg>';

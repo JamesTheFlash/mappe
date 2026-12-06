@@ -37,7 +37,7 @@ jobs:
       - name: Plugin nativo Isola Dinamica (Xiaomi)
         run: |
           cp native/java/*.java android/app/src/main/java/it/mappe/app/
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-feature android:name="android.hardware.location.gps" android:required="false" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
 
       - name: Icone
         run: npx capacitor-assets generate --android --iconBackgroundColor '#1c1c1e' --iconBackgroundColorDark '#1c1c1e' || echo "icone di default"
