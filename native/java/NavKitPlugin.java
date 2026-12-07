@@ -6,11 +6,16 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.AudioManager;
 import android.os.Build;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.os.Bundle;
+import android.os.Looper;
 import android.speech.tts.TextToSpeech;
 
 import androidx.core.content.ContextCompat;
 
+import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -83,8 +88,73 @@ public class NavKitPlugin extends Plugin {
         call.resolve();
     }
 
+    // ---- GPS nativo a 1 Hz (LocationManager), indipendente dal plugin Geolocation ----
+    private LocationManager lm;
+    private LocationListener ll;
+    private long lastGps = 0;
+
+    private void push(Location l, boolean gps) {
+        if (l == null) return;
+        long now = System.currentTimeMillis();
+        if (gps) lastGps = now;
+        else if (now - lastGps < 6000) return; // con il GPS attivo ignoro la rete (salti di posizione)
+        JSObject o = new JSObject();
+        o.put("lat", l.getLatitude());
+        o.put("lon", l.getLongitude());
+        o.put("acc", l.hasAccuracy() ? l.getAccuracy() : 30);
+        o.put("spd", l.hasSpeed() ? l.getSpeed() : -1);
+        o.put("hdg", l.hasBearing() ? l.getBearing() : -1);
+        o.put("gps", gps);
+        notifyListeners("loc", o);
+    }
+
+    private void stopLocInner() {
+        try { if (lm != null && ll != null) lm.removeUpdates(ll); } catch (Throwable ignored) { }
+        ll = null;
+    }
+
+    @PluginMethod
+    public void startLoc(final PluginCall call) {
+        final Context c = getContext();
+        boolean ok = ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        if (!ok) { JSObject r = new JSObject(); r.put("ok", false); call.resolve(r); return; }
+        getActivity().runOnUiThread(() -> {
+            boolean any = false;
+            try {
+                stopLocInner();
+                lm = (LocationManager) c.getSystemService(Context.LOCATION_SERVICE);
+                ll = new LocationListener() {
+                    @Override public void onLocationChanged(Location l) { push(l, LocationManager.GPS_PROVIDER.equals(l.getProvider())); }
+                    @Override public void onStatusChanged(String p, int st, Bundle b) { }
+                    @Override public void onProviderEnabled(String p) { }
+                    @Override public void onProviderDisabled(String p) { }
+                };
+                if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                    lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, ll, Looper.getMainLooper());
+                    any = true;
+                    Location last = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+                    if (last != null && System.currentTimeMillis() - last.getTime() < 20000) push(last, true);
+                }
+                if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                    lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 2000L, 0f, ll, Looper.getMainLooper());
+                    any = true;
+                }
+            } catch (Throwable t) { any = false; }
+            JSObject r = new JSObject();
+            r.put("ok", any);
+            call.resolve(r);
+        });
+    }
+
+    @PluginMethod
+    public void stopLoc(PluginCall call) {
+        stopLocInner();
+        call.resolve();
+    }
+
     @Override
     protected void handleOnDestroy() {
+        stopLocInner();
         try { if (tts != null) { tts.stop(); tts.shutdown(); } } catch (Throwable ignored) { }
     }
 }
