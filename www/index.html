@@ -189,7 +189,7 @@ body.hi .maplibregl-ctrl-scale{opacity:1}
 .pin{width:46px;height:56px;position:relative;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
 .pin img{width:46px;height:46px;display:block}
 .pin::after{content:"";position:absolute;left:19px;top:44px;width:8px;height:8px;border-radius:50%;background:var(--pc,#e879d6);border:2px solid #1c1c1e}
-#navtop{position:absolute;left:10px;right:10px;top:calc(var(--sat) + 6px);z-index:25;display:none;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;color:var(--text)}
+#navtop{position:absolute;left:10px;right:70px;top:calc(var(--sat) + 6px);z-index:25;display:none;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;color:var(--text)}
 #navtop.on{display:flex}
 #navtop .nb,#navtop .nx{-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);background:var(--ng);border:.5px solid var(--nbd);box-shadow:0 6px 20px rgba(0,0,0,.22)}
 #navtop .nb{pointer-events:auto;width:100%;display:flex;align-items:center;gap:11px;padding:8px 14px 8px 8px;border-radius:24px}
@@ -942,7 +942,7 @@ function startSim(){if(!nav||nav.sim)return;const sp={auto:16,pedestrian:5,bicyc
 function snapRoute(p,rr){const r=rr||nav.route,c=r.coords,cu=r.cum,ix=rr?(rr.idx||0):nav.idx;let best={d:1e12};const scan=(a,b)=>{for(let i=a;i<b;i++){const A=c[i],B=c[i+1];const kx=Math.cos(p.lat*rad)*111320,ky=110540;const ax=(A[0]-p.lon)*kx,ay=(A[1]-p.lat)*ky,bx=(B[0]-p.lon)*kx,by=(B[1]-p.lat)*ky;const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1e-9;let t=-(ax*dx+ay*dy)/l2;t=Math.max(0,Math.min(1,t));const px=ax+dx*t,py=ay+dy*t,dd=Math.hypot(px,py);if(dd<best.d)best={d:dd,i,t,lon:A[0]+(B[0]-A[0])*t,lat:A[1]+(B[1]-A[1])*t,along:cu[i]+(cu[i+1]-cu[i])*t}}};
  scan(Math.max(0,ix-3),Math.min(c.length-1,ix+60));if(best.d>50)scan(0,c.length-1);return best}
 function onFix(pos){if(!nav||nav.done||!pos)return;if(nav.tr)return trFix(pos);const r=nav.route,s=snapRoute(pos);nav.idx=s.i;
- if(s.d>40&&!pos.sim){nav.off++;if(nav.off>=2&&Date.now()-nav.lastRe>9000)return reroute(pos)}else nav.off=0;
+ const thr=Math.max(45,(pos.acc||0)*1.4);if(s.d>thr&&!pos.sim){nav.off++;if(nav.off>=2&&Date.now()-nav.lastRe>9000)return reroute(pos)}else{nav.off=0;if(s.d<=thr&&!pos.sim&&s.d>1.5)setMe({lat:s.lat,lon:s.lon,acc:pos.acc,hdg:pos.hdg,t:pos.t})}
  const tot=r.cum[r.cum.length-1],remain=Math.max(0,tot-s.along);
  let k=nav.mi;while(k<r.mans.length-1&&r.cum[r.mans[k].begin]<=s.along+2)k++;nav.mi=k;const m=r.mans[k]||r.mans[r.mans.length-1];const dm=Math.max(0,r.cum[m.begin]-s.along);
  const ann=nav.mode==='auto'?260:nav.mode==='bicycle'?100:45;
@@ -955,7 +955,7 @@ function onFix(pos){if(!nav||nav.done||!pos)return;if(nav.tr)return trFix(pos);c
  const secs=r.time*(remain/(tot||1));const eta=fmtTime(new Date(Date.now()+secs*1000));
  islandPush({dist:isDest(m.type)?'Arrivo':fmtNav(dm),text:m.text,sub:fmtDur(secs)+' · '+fmtDist(remain)+' · '+eta,right:fmtDur(secs),icon:isDest(m.type)?'flag':'arrow',col:'#2F9E5B',prog:Math.round(100*(1-remain/(tot||1))),rot:manRot(m.type),expand:(dm<=ann&&isl.exp!==k)?(isl.exp=k,true):false});const nb=$('#nbT');if(nb){nb.textContent=fmtDur(secs);$('#nbD').textContent=fmtDist(remain);$('#nbE').textContent=eta}
  if(nav.follow){const hd=pos.hdg!=null?pos.hdg:(Math.atan2((r.coords[Math.min(s.i+1,r.coords.length-1)][0]-r.coords[s.i][0])*Math.cos(pos.lat*rad),r.coords[Math.min(s.i+1,r.coords.length-1)][1]-r.coords[s.i][1])/rad+360)%360;
-  map.easeTo({center:[s.d<40?s.lon:pos.lon,s.d<40?s.lat:pos.lat],bearing:hd,pitch:60,zoom:nav.mode==='auto'?17:17.8,duration:900,easing:x=>x,essential:true})}}
+  map.easeTo({center:[s.d<thr?s.lon:pos.lon,s.d<thr?s.lat:pos.lat],bearing:hd,pitch:60,zoom:nav.mode==='auto'?17:17.8,padding:navPad(),duration:900,easing:x=>x,essential:true})}}
 async function reroute(pos){nav.lastRe=Date.now();nav.off=0;speak('Ricalcolo del percorso');toast('Ricalcolo del percorso…');try{/* ricalcolo verso la destinazione finale (le tappe intermedie già superate vengono ignorate) */const dst=nav.dest?{lat:nav.dest.lat,lon:nav.dest.lon}:null;if(!dst)return;const rs=await getRoutes([{lat:pos.lat,lon:pos.lon},dst],nav.mode,dir?dir.avoid:{},0);if(!nav)return;nav.route=rs[0];nav.idx=0;nav.mi=1;nav.spoken={};map.getSource('routes').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{i:0,sel:1},geometry:{type:'LineString',coordinates:rs[0].coords}}]});onFix(pos)}catch(e){netError('Impossibile ricalcolare il percorso.')}}
 function renderNavBar(){const nb=$('#navbar');nb.innerHTML='<div class="s"><div><b id="nbT" class="g">–</b><small>Tempo</small></div><div><b id="nbD">–</b><small>'+(nav.tr?'A piedi':'Distanza')+'</small></div><div><b id="nbE">–</b><small>Arrivo</small></div></div><button class="rb" id="nbA" aria-label="Audio">'+ic(nav.mute?IC.mute:IC.vol,22)+'</button><button class="rb" id="nbL" aria-label="Passi">'+ic(IC.list,22)+'</button><button class="fin" id="nbF">Fine</button>';
  $('#nbA').onclick=()=>{nav.mute=!nav.mute;if(nav.mute){if(NavKit)try{NavKit.stopSpeak()}catch(e){}if(window.speechSynthesis)speechSynthesis.cancel()}$('#nbA').innerHTML=ic(nav.mute?IC.mute:IC.vol,22)};$('#nbF').onclick=endNav;
@@ -963,7 +963,7 @@ function renderNavBar(){const nb=$('#navbar');nb.innerHTML='<div class="s"><div>
  if(me)onFix(me)}
 function endNav(){if(!nav)return;_nt='';clearInterval(nav.tick);clearInterval(gpsWd);if(NavKit){try{NavKit.stopSpeak();NavKit.stopKeep()}catch(e){}}islandStop();clearInterval(nav.sim);clearTimeout(nav.simTimer);nav=null;try{speechSynthesis.cancel()}catch(e){}try{wl&&wl.release()}catch(e){}wl=null;$('#navtop').classList.remove('on');$('#navbar').classList.remove('on');$('#recenter').style.display='none';clearRoutes();dir=null;calcId++;pickCb=null;view='search';
  map.easeTo({pitch:0,bearing:0,padding:{top:0,bottom:0,left:0,right:0},duration:700});renderSearch();setSnap('mid');if(me)setMe(me)}
-$('#recenter').onclick=()=>{if(nav){nav.follow=true;$('#recenter').style.display='none';if(me)onFix(me)}};
+$('#recenter').onclick=()=>{if(nav){nav.follow=true;$('#recenter').style.display='none';map.stop();map.setPadding(navPad());if(me)onFix(me)}};
 
 /* ============ navigazione guidata sui mezzi: a piedi alla fermata → attesa → a bordo → scendi → a piedi ============ */
 const trWords=['','una','due','tre','quattro','cinque','sei','sette','otto','nove','dieci'];
@@ -1021,8 +1021,9 @@ function trWalk(pos){const T=nav.tr,r=T.wr,tg=T.tgt;if(!r)return null;
  const dT=dist(pos,tg);
  if(dT<(tg.board?35:25)){if(tg.board){const bl=T.legs[T.li].walk?T.li+1:T.li;const L=T.legs[bl];T.li=bl;T.ph='wait';T.sp={};T.act=null;speak('Sei alla fermata. '+trCap(trName(L))+(L.head?', direzione '+L.head:'')+', parte alle '+fmtTime(new Date(L.dep))+'.');return trWait(pos)}
   if(T.last){trArrive();return null}return trEnter(T.li+1,pos)||null}
- const s=snapRoute(pos,r);r.idx=s.i;
- if(s.d>45&&!pos.sim){T.off++;if(T.off>=2&&Date.now()-T.lastRe>9000){T.lastRe=Date.now();T.off=0;speak('Ricalcolo del percorso');toast('Ricalcolo del percorso…');trWalkRoute(pos,null);return null}}else T.off=0;
+ const s=snapRoute(pos,r);r.idx=s.i;T.snap=(s.d<=Math.max(45,(pos.acc||0)*1.4))?{lat:s.lat,lon:s.lon}:null;
+ const thr=Math.max(45,(pos.acc||0)*1.4);if(s.d<=thr&&!pos.sim&&s.d>1.5)setMe({lat:s.lat,lon:s.lon,acc:pos.acc,hdg:pos.hdg,t:pos.t});
+ if(s.d>thr&&!pos.sim){T.off++;if(T.off>=2&&Date.now()-T.lastRe>9000){T.lastRe=Date.now();T.off=0;speak('Ricalcolo del percorso');toast('Ricalcolo del percorso…');trWalkRoute(pos,null);return null}}else T.off=0;
  const tot=r.cum[r.cum.length-1],remain=Math.max(0,tot-s.along);
  let k=r.mi;while(k<r.mans.length-1&&r.cum[r.mans[k].begin]<=s.along+2)k++;r.mi=k;const m=r.mans[k]||r.mans[r.mans.length-1];const dm=Math.max(0,r.cum[m.begin]-s.along);
  if(!isDest(m.type)&&dm<=110&&dm>45&&!r.spoken[k+'f']){r.spoken[k+'f']=1;speak('Tra '+(Math.round(dm/10)*10)+' metri, '+m.pre.replace(/^./,c=>c.toLowerCase()))}
@@ -1061,7 +1062,7 @@ const clipT=(s,n)=>s&&s.length>n?s.slice(0,n-1)+'…':s||'';
 function trFix(pos){const T=nav.tr;if(!pos||nav.done)return;T.pos=pos;
  if(!T.ph)trEnter(T.li,pos);
  let u=null;if(T.ph==='walk')u=trWalk(pos);else if(T.ph==='wait')u=trWait(pos);else if(T.ph==='ride')u=trRide(pos);
- if(!u||nav.done)return;trRender(u,pos)}
+ if(!u||nav.done)return;if(T.ph!=='walk')T.snap=null;trRender(u,pos)}
 
 function trRender(u,pos){const T=nav.tr,r=nav.route,now=Date.now();
  setNavTop(u);
@@ -1071,7 +1072,7 @@ function trRender(u,pos){const T=nav.tr,r=nav.route,now=Date.now();
  const prog=Math.max(0,Math.min(100,Math.round((now-r.start)/Math.max(1,r.end-r.start)*100)));
  const ex=u.key!==T.lk;T.lk=u.key;
  islandPush({dist:u.sd,text:u.sx,sub:fmtDur(left)+' · arrivo '+eta,right:u.sr,icon:u.ik,col:u.col||'#2F6BFF',prog,when:u.when||0,rot:u.rot||0,expand:ex});
- if(nav.follow){const P=T.ph,hd=pos.hdg!=null?pos.hdg:map.getBearing();map.easeTo({center:[pos.lon,pos.lat],bearing:hd,pitch:P==='ride'?35:P==='wait'?45:60,zoom:P==='ride'?15.8:P==='wait'?17.4:17.8,duration:900,easing:x=>x,essential:true})}}
+ if(nav.follow){const P=T.ph,hd=pos.hdg!=null?pos.hdg:map.getBearing();const c=T.snap||pos;map.easeTo({center:[c.lon,c.lat],bearing:hd,pitch:P==='ride'?35:P==='wait'?45:60,zoom:P==='ride'?15.8:P==='wait'?17.4:17.8,padding:navPad(),duration:900,easing:x=>x,essential:true})}}
 
 /* ============ GPS / bussola ============ */
 function makeMe(){const el=document.createElement('div');el.className='me';el.innerHTML='<i class="cone"></i><i class="pulse"></i><i class="dot"></i>';return el}
@@ -1092,7 +1093,7 @@ function setMe(p){me=p;tgtLL={lat:p.lat,lon:p.lon};
  updCone()}
 function updCone(){if(!meMarker)return;const el=meMarker.getElement(),h=deviceHdg!=null?deviceHdg:(me&&me.hdg!=null?me.hdg:null);el.classList.toggle('hd',h!=null);if(h!=null)el.style.setProperty('--h',(h-map.getBearing())+'deg')}
 let firstFix=true;
-function onGps(pos){const c=pos.coords;lastFixAt=Date.now();if(c.accuracy>150&&kf)return;
+function onGps(pos){const c=pos.coords;lastFixAt=Date.now();if(c.accuracy>150&&kf)return;if(nav){if(c.accuracy>60&&Date.now()-lastGood<5000)return;if(c.accuracy<=60)lastGood=Date.now()}
  const raw={lat:c.latitude,lon:c.longitude,acc:c.accuracy,spd:c.speed,t:Date.now()};const sm=(nav&&c.accuracy<=30)?raw:smooth(raw);
  const p={lat:sm.lat,lon:sm.lon,acc:c.accuracy,hdg:(c.heading!=null&&!isNaN(c.heading)&&(c.speed||0)>1)?c.heading:null,t:raw.t};
  if(nav&&nav.sim)return;setMe(p);store.set('last',{c:[p.lon,p.lat],z:15});
@@ -1102,7 +1103,7 @@ function onGpsErr(e){if(e.code===1){alertBox('Posizione non disponibile','Consen
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());let gpsOn=false,gpsId=null,lastFixAt=0,gpsWd=0;
 const NavKit=NATIVE?((CAP.Plugins&&CAP.Plugins.NavKit)||(CAP.registerPlugin?CAP.registerPlugin('NavKit'):null)):null;
 function gpsWatchdog(){clearInterval(gpsWd);gpsWd=setInterval(()=>{if(!nav){clearInterval(gpsWd);return}if(Date.now()-lastFixAt>6000){lastFixAt=Date.now();if(natLoc){startNativeLoc().then(ok=>{if(!ok)watchNative()})}else watchNative()}},3000)}
-let natLoc=false,natL=null;
+let natLoc=false,natL=null,lastGood=0;const navPad=()=>({top:app.clientHeight*.34,bottom:96,left:0,right:0});
 async function startNativeLoc(){if(!NavKit)return false;try{
   if(!natL){natL=await NavKit.addListener('loc',o=>{natLoc=true;onGps({coords:{latitude:o.lat,longitude:o.lon,accuracy:o.acc,speed:o.spd>=0?o.spd:null,heading:o.hdg>=0?o.hdg:null}})})}
   const r=await NavKit.startLoc();natLoc=!!(r&&r.ok);return natLoc}catch(e){natLoc=false;return false}}
