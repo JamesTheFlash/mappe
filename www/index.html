@@ -107,8 +107,8 @@ body.hi .maplibregl-ctrl-scale{opacity:1}
 .bdg{display:flex;gap:6px;margin-top:5px}
 .bdg i{height:20px;min-width:20px;padding:0 4px;border-radius:5px;display:grid;place-items:center;font:700 12px/1 system-ui;font-style:normal;color:#fff}
 .sec{font-size:20px;font-weight:700;margin:20px 4px 0}
-.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
-.cat{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;padding:6px 0}
 .cat .ic{width:48px;height:48px;border-radius:24px}
 .cat .ic svg{width:26px;height:26px}
 .sk{height:64px;display:flex;align-items:center;padding:0 14px;gap:12px}
@@ -379,8 +379,8 @@ parking:'M8 4h5a4.6 4.6 0 0 1 0 9.2h-2.6V20H8V4zm2.4 2.3v4.6H13a2.3 2.3 0 0 0 0-
 grave:'M12 3a5 5 0 0 0-5 5v13h10V8a5 5 0 0 0-5-5zm-1 4h2v2h2v2h-2v5h-2v-5H9V9h2V7z',
 dot:'M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zm0 3.2a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6z'};
 GLYPH.place=GLYPH.pin;GLYPH.street=GLYPH.pin;
-const GCOL={museum:'#e879d6',cinema:'#e879d6',star:'#8b7ee0',worship:'#8b7ee0',food:'#f59e0b',cafe:'#f59e0b',bag:'#facc15',cap:'#b88a63',pin:'#facc15',bed:'#a78bfa',tree:'#86efac',train:'#3b82f6',bus:'#3b82f6',fuel:'#3b82f6',cross:'#f0607a',gym:'#4fb4ea',parking:'#3b82f6',grave:'#9a9aa2',dot:'#d3d6de',place:'#636366',street:'#636366'};
-const GTXT={train:'#6aa2ff',bus:'#6aa2ff',fuel:'#6aa2ff',star:'#a79cf0',food:'#f7a94a',cafe:'#f7a94a',cap:'#dcab80',cross:'#ff8da0',gym:'#8fd3f5',grave:'#c4c4cc',dot:'#e8eaf0',tree:'#9be8ae',bed:'#b9a4fb'};
+const GCOL={museum:'#e879d6',cinema:'#e879d6',star:'#8b7ee0',worship:'#8b7ee0',food:'#f59e0b',cafe:'#f59e0b',bag:'#facc15',cap:'#b88a63',pin:'#facc15',bed:'#a78bfa',tree:'#86efac',train:'#1f9d8a',bus:'#2e9e4f',fuel:'#3b82f6',cross:'#f0607a',gym:'#4fb4ea',parking:'#3b82f6',grave:'#9a9aa2',dot:'#d3d6de',place:'#636366',street:'#636366'};
+const GTXT={train:'#5fd3c0',bus:'#7bd88f',fuel:'#6aa2ff',star:'#a79cf0',food:'#f7a94a',cafe:'#f7a94a',cap:'#dcab80',cross:'#ff8da0',gym:'#8fd3f5',grave:'#c4c4cc',dot:'#e8eaf0',tree:'#9be8ae',bed:'#b9a4fb'};
 const TRANSIT=new Set(['train','bus','fuel']);const WHITEG=new Set(['train','bus','fuel','parking']);
 const CLS2G={};
 (function(){const d=(g,l)=>l.split(' ').forEach(c=>CLS2G[c]=g);
@@ -521,6 +521,7 @@ async function revGeo(lat,lon){
  try{j=await api(u,{timeout:9000})}catch(e){if(photonLang&&e.status===400){photonLang=false;j=await api(u.replace('&lang=it',''),{timeout:9000})}else throw e}
  return(j.features||[])[0]||null}
 
+Object.assign(LBL,{station:'Stazione ferroviaria',halt:'Fermata ferroviaria',subway_station:'Stazione metropolitana',bus_stop:'Fermata autobus',bus_station:'Autostazione',tram_stop:'Fermata tram',subway_entrance:'Ingresso metro',platform:'Fermata',stop_position:'Fermata',ferry_terminal:'Terminal traghetti'});
 /* ============ ricerca (Photon + Overpass) ============ */
 let photonLang=true;const pcache=new Map();
 function bboxAround(c,km){const dLa=km/111,dLo=km/(111*Math.cos(c.lat*rad));return[c.lon-dLo,c.lat-dLa,c.lon+dLo,c.lat+dLa]}
@@ -532,9 +533,9 @@ async function photon(q,{bbox,limit=8}={}){const r=ref();const mk=lang=>{const u
  else{try{let j;try{j=await geoJ(mk(photonLang))}catch(e){if(photonLang&&e.status===400){photonLang=false;j=await geoJ(mk(false))}else throw e}feats=j.features||[]}catch(e){photonDown=Date.now();feats=await nomi(q,bbox,limit)}}
  const out=feats.map(normPhoton);pcache.set(key,out);return out}
 let photonDown=0;
-async function geoJ(url){if(NATIVE){const H=(CAP.Plugins&&CAP.Plugins.CapacitorHttp)||CAP.registerPlugin('CapacitorHttp');const r=await H.request({url,method:'GET',headers:{'User-Agent':'Mappe/1.7 (app Android personale; it.mappe.app)',Accept:'application/json'},connectTimeout:8000,readTimeout:10000});
+async function geoJ(url,to){if(NATIVE){const H=(CAP.Plugins&&CAP.Plugins.CapacitorHttp)||CAP.registerPlugin('CapacitorHttp');const r=await H.request({url,method:'GET',headers:{'User-Agent':'Mappe/1.7 (app Android personale; it.mappe.app)',Accept:'application/json'},connectTimeout:8000,readTimeout:to||10000});
   if(!r||r.status>=400){const e=new Error('HTTP '+(r&&r.status));e.status=r&&r.status;throw e}return typeof r.data==='string'?JSON.parse(r.data):r.data}
- return api(url,{timeout:9000})}
+ return api(url,{timeout:to||9000})}
 /* ricerca di riserva (Nominatim) quando Photon non risponde */
 async function nomi(q,bbox,limit){const u=new URL('https://nominatim.openstreetmap.org/search');u.searchParams.set('q',q);u.searchParams.set('format','jsonv2');u.searchParams.set('addressdetails','1');u.searchParams.set('limit',String(limit||8));u.searchParams.set('accept-language','it');
  if(bbox){u.searchParams.set('viewbox',[bbox[0],bbox[3],bbox[2],bbox[1]].map(v=>v.toFixed(4)).join(','));u.searchParams.set('bounded','1')}
@@ -548,12 +549,21 @@ async function searchPlaces(q){const r=ref();
  const big=p=>p.key==='place'||p.key==='boundary';
  glob.filter(big).slice(0,3).forEach(add);near.slice(0,6).forEach(add);glob.forEach(add);near.forEach(add);
  return out.slice(0,12)}
-const OVPS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];const OVP=OVPS[0];const ocache=new Map();
-async function overpass(ql){if(ocache.has(ql))return ocache.get(ql);let err;for(const u of OVPS){try{const j=await api(u+'?data='+encodeURIComponent(ql),{timeout:15000});if(j&&j.elements){ocache.set(ql,j);return j}}catch(e){err=e}}throw err||new Error('overpass')}
-function fromOverpass(el){const t=el.tags||{};let key='',val='';for(const k of['amenity','tourism','shop','historic','leisure','railway','public_transport','office']){if(t[k]){key=k;val=t[k];break}}
- const o={id:el.type[0].toUpperCase()+el.id,name:t.name||'Luogo',lat:el.lat??(el.center&&el.center.lat),lon:el.lon??(el.center&&el.center.lon),key,val,district:t['addr:suburb']||'',city:t['addr:city']||'',street:t['addr:street'],hn:t['addr:housenumber'],osm:{t:el.type[0].toUpperCase(),id:el.id},tags:t};o.g=glyphOf(key,val);return o}
-const CATS=[{k:'cibo',n:'Cibo',g:'food',q:'[amenity~"^(restaurant|fast_food|pub|bar)$"]'},{k:'caffe',n:'Caffè',g:'cafe',q:'[amenity=cafe]'},{k:'benz',n:'Benzina',g:'fuel',q:'[amenity=fuel]'},{k:'farm',n:'Farmacie',g:'cross',q:'[amenity=pharmacy]'},{k:'hotel',n:'Hotel',g:'bed',q:'[tourism~"^(hotel|hostel|guest_house|apartment)$"]'}];
-async function nearbyCat(c){const r=ref();let res=[];for(const R of[1200,3500]){const ql='[out:json][timeout:15];nwr(around:'+R+','+r.lat.toFixed(3)+','+r.lon.toFixed(3)+')'+c.q+'["name"];out center tags 60;';const j=await overpass(ql);res=(j.elements||[]).map(fromOverpass).filter(p=>p.lat!=null);if(res.length>=6)break}
+const OVPS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];const OVP=OVPS[0];const ocache=new Map();
+async function overpass(ql){if(ocache.has(ql))return ocache.get(ql);
+ const tryOne=async u=>{const j=await geoJ(u+'?data='+encodeURIComponent(ql),20000);if(j&&j.elements)return j;throw new Error('overpass-empty')};
+ /* primi due mirror in parallelo, poi gli altri se falliscono */
+ let j;try{j=await Promise.any(OVPS.slice(0,2).map(tryOne))}catch(e){try{j=await Promise.any(OVPS.slice(2).map(tryOne))}catch(e2){throw new Error('overpass')}}
+ ocache.set(ql,j);return j}
+function fromOverpass(el){const t=el.tags||{};let key='',val='';if(t.highway==='bus_stop'){key='highway';val='bus_stop'}else if(t.railway==='station'&&t.station==='subway'){key='railway';val='subway_station'}
+ if(!key)for(const k of['amenity','tourism','shop','historic','leisure','railway','public_transport','office']){if(t[k]){key=k;val=t[k];break}}
+ const o={id:el.type[0].toUpperCase()+el.id,name:t.name||'Luogo',lat:el.lat??(el.center&&el.center.lat),lon:el.lon??(el.center&&el.center.lon),key,val,district:t['addr:suburb']||'',city:t['addr:city']||'',street:t['addr:street'],hn:t['addr:housenumber'],osm:{t:el.type[0].toUpperCase(),id:el.id},tags:t};if(val==='subway_station')o.g='train';else if(val==='bus_stop')o.g='bus';else o.g=glyphOf(key,val);return o}
+const CATS=[{k:'cibo',n:'Cibo',g:'food',q:'[amenity~"^(restaurant|fast_food|pub|bar)$"]',w:['ristorante','pizzeria','trattoria']},{k:'bar',n:'Bar',g:'cafe',q:'[amenity~"^(bar|cafe|pub)$"]',w:['bar','caffè','pub']},{k:'benz',n:'Benzina',g:'fuel',q:'[amenity=fuel]',w:['distributore','benzina']},{k:'farm',n:'Farmacie',g:'cross',q:'[amenity=pharmacy]',w:['farmacia']},{k:'osp',n:'Ospedale',g:'cross',q:'[amenity~"^(hospital|clinic)$"]',w:['ospedale','pronto soccorso']},{k:'hotel',n:'Hotel',g:'bed',q:'[tourism~"^(hotel|hostel|guest_house|apartment)$"]',w:['hotel','albergo','b&b']},
+ {k:'staz',n:'Stazioni',g:'train',q:'[railway~"^(station|halt)$"]',R:[2500,8000,20000],gf:'train',w:['stazione','stazione ferroviaria','stazione metro']},{k:'bus',n:'Fermate bus',g:'bus',q:'[~"^(highway|amenity)$"~"^(bus_stop|bus_station)$"]',R:[500,1500],gf:'bus',w:['fermata autobus','autostazione','fermata bus']}];
+async function nearbyCat(c){const r=ref();let res=[],ovErr=null;
+ try{for(const R of(c.R||[1200,3500])){const ql='[out:json][timeout:15];nwr(around:'+R+','+r.lat.toFixed(3)+','+r.lon.toFixed(3)+')'+c.q+'["name"];out center tags 60;';const j=await overpass(ql);res=(j.elements||[]).map(fromOverpass).filter(p=>p.lat!=null);if(res.length>=6)break}}catch(e){ovErr=e}
+ if(ovErr||!res.length){/* riserva: Photon con parole chiave (funziona anche quando Overpass è giù) */
+  try{const bb=bboxAround(r,c.gf==='bus'?2:6);const L=await Promise.all((c.w||[c.n]).map(w=>photon(w,{bbox:bb,limit:20}).catch(()=>[])));const seen=new Set();const alt=[];L.flat().forEach(p=>{if(!seen.has(p.id)&&(!c.gf||p.g===c.gf)){seen.add(p.id);alt.push(p)}});if(alt.length)res=alt;else if(ovErr)throw ovErr}catch(e){if(!res.length)throw e}}
  return withDist(res).sort((a,b)=>a.d-b.d).slice(0,40)}
 function hl(name,q){if(!q)return esc(name);const i=name.toLowerCase().indexOf(q.toLowerCase());if(i<0)return esc(name);return esc(name.slice(0,i))+'<b>'+esc(name.slice(i,i+q.length))+'</b>'+esc(name.slice(i+q.length))}
 function badges(p){if(p.g==='train'){return '<div class="bdg"><i style="background:#1f9d8a">'+ic(GLYPH.train,13)+'</i>'+(p.val==='subway_entrance'||/metro/i.test(p.name)?'<i style="background:#e0382d">M</i>':'')+'</div>'}if(p.g==='bus')return '<div class="bdg"><i style="background:#3b82f6">'+ic(GLYPH.bus,13)+'</i></div>';return ''}
@@ -735,13 +745,13 @@ function renderPlace(p){if(p.custom)return renderPin(p);const t=p.tags||{};
  const addr=addrOf(p,t);
  headEl.innerHTML='<div class="ptitle">'+esc(p.name)+'</div><button class="xbtn pclose" id="pc" aria-label="Chiudi">'+ic(IC.x,18)+'</button><div class="psub">'+esc(labelOf(p))+dsub+'</div>';
  bodyEl.innerHTML='<div class="acts"><button class="act pri" id="aGo">'+goIc(p)+'<span>'+(p.eta||'Indicazioni')+'</span></button>'+(phone?'<a class="act" href="tel:'+esc(phone.replace(/[^\d+]/g,''))+'">'+ic(IC.phone,24)+'Chiama</a>':'')+(web?'<a class="act" target="_blank" rel="noopener" href="'+esc(/^https?:/.test(web)?web:'https://'+web)+'">'+ic(IC.web,24)+'Sito web</a>':'')+(tick?'<a class="act" target="_blank" rel="noopener" href="'+esc(/^https?:/.test(tick)?tick:'https://'+tick)+'">'+ic(IC.ticket,24)+'Biglietti</a>':'')+'</div><div class="wph" id="wph"></div>'+
- '<div class="info">'+cols.join('')+'</div><div id="wdesc"></div>'+
+ '<div class="info">'+cols.join('')+'</div><div id="wdesc"></div><div id="deps"></div>'+
  '<div class="card" style="margin-top:16px">'+(addr?'<div class="krow"><div><small>Indirizzo</small>'+esc(addr)+'</div></div>':'')+(hours?'<div class="krow"><div><small>Orari di apertura</small><span style="white-space:pre-line">'+esc(ohLines(hours))+'</span></div></div>':'')+(phone?'<div class="krow"><div><small>Telefono</small><span class="b">'+esc(phone)+'</span></div></div>':'')+(web?'<div class="krow"><div><small>Sito web</small><span class="b">'+esc(web.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))+'</span></div></div>':'')+'</div>'+
  '<div class="card"><div class="krow" id="kShare"><span class="b">'+ic(IC.share,22)+'</span>Condividi</div><div class="krow" id="kFav"><span class="b">'+ic(IC.heart,22)+'</span>'+(isFav(p)?'Rimuovi dai preferiti':'Aggiungi ai preferiti')+'</div><div class="krow red" id="kRep">'+ic(IC.flag,22)+'Segnala un problema</div></div>';
  $('#pc').onclick=closePlace;$('#aGo').onclick=()=>openDirections(p);
  $('#kShare').onclick=()=>shareLoc(p,typeof addr==='string'?addr:'');
  $('#kFav').onclick=()=>{toggleFav(p);renderPlace(p)};
- $('#kRep').onclick=()=>window.open('https://www.google.com/maps/place/'+p.lat+','+p.lon,'_blank');renderDesc(p);renderPhotos(p)}
+ $('#kRep').onclick=()=>window.open('https://www.google.com/maps/place/'+p.lat+','+p.lon,'_blank');renderDesc(p);renderPhotos(p);renderDeps(p)}
 const PINSVG='<svg viewBox="0 0 60 72" width="60" height="72"><defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f26a4b"/><stop offset="1" stop-color="#c5372a"/></linearGradient></defs><path d="M22 50 30 64 38 50z" fill="#c9402f"/><circle cx="30" cy="30" r="27" fill="url(#rg)" stroke="#33201f" stroke-opacity=".55" stroke-width="3"/><circle cx="30" cy="22" r="7.2" fill="#0d0d10"/><rect x="27.6" y="27" width="4.8" height="19" rx="2.4" fill="#0d0d10"/><circle cx="30" cy="67" r="3.4" fill="#e5533a" stroke="#6b2018" stroke-width="1"/></svg>';
 function mkMarker(inner,w,h){const el=document.createElement('div');el.className='mk';el.style.cssText='width:'+w+'px;height:'+h+'px';el.appendChild(inner);return el}
 function dropOld(){const o=pinMarker;pinMarker=null;if(o){const c=o.getElement().firstChild;if(c)c.classList.add('out');setTimeout(()=>o.remove(),190)}}
@@ -845,7 +855,7 @@ const TRN={bus:'Autobus e pullman',rail:'Treni',subway:'Metropolitana',tram:'Tra
 const TRS={bus:'Bus',rail:'Treno',subway:'Metro',tram:'Tram',ferry:'Nave'};
 const TRCOL={bus:'#2e9e4f',rail:'#1f9d8a',subway:'#e0382d',tram:'#d97706',ferry:'#0e7490',walk:'#6aa2ff'};
 const trG=k=>k==='bus'?'bus':'train';
-function TRK(m){m=String(m||'').toUpperCase();if(m==='WALK'||m==='BIKE'||m==='CAR'||/^(FLEX|RENTAL|CAR_)/.test(m))return'walk';if(m==='SUBWAY'||m==='METRO')return'subway';if(/^(TRAM|FUNICULAR|CABLE_CAR|AERIAL_LIFT|GONDOLA)/.test(m))return'tram';if(m==='FERRY')return'ferry';if(/RAIL|TRAIN|LONG_DISTANCE/.test(m))return'rail';return'bus'}
+function TRK(m){m=String(m||'').toUpperCase();if(m==='WALK'||m==='BIKE'||m==='CAR'||/^(FLEX|RENTAL|CAR_)/.test(m))return'walk';if(m==='SUBWAY'||m==='METRO')return'subway';if(/^(TRAM|FUNICULAR|CABLE_CAR|AERIAL_LIFT|GONDOLA)/.test(m))return'tram';if(m==='FERRY')return'ferry';if(/RAIL|TRAIN|LONG_DISTANCE|SUBURB|COMMUTER/.test(m))return'rail';return'bus'}
 const trTime=v=>{if(v==null)return NaN;if(typeof v==='number')return v<1e11?v*1000:v;return Date.parse(v)};
 const trHex=(c,d)=>c?'#'+String(c).replace('#',''):d;
 const trPl=n=>n==='START'?'Posizione attuale':n==='END'?'Destinazione':(n||'');
@@ -882,6 +892,34 @@ function trDetails(r){const m=$('#modal'),T=t=>fmtTime(new Date(t));
   '<div class="tleg"><div class="tg">'+T(l.dep)+'</div><div class="tb">A piedi · '+Math.max(1,Math.round(l.dur/60))+' min'+(l.dist?' · '+fmtDist(l.dist):'')+(l.to?'<small>fino a '+esc(l.to)+'</small>':'')+'</div></div>':
   '<div class="tleg"><div class="tg">'+T(l.dep)+'</div><div class="tb">'+trBadge(l)+'<b>'+esc(l.head||l.long||TRS[l.k])+'</b><small>Da '+esc(l.from)+(l.track?' · binario/stallo '+esc(l.track):'')+'</small><small>'+l.nstop+(l.nstop===1?' fermata':' fermate')+' · '+fmtDur(l.dur)+(l.agency?' · '+esc(l.agency):'')+(l.rt?' · tempo reale':'')+'</small><small>Scendi a '+esc(l.to)+' alle '+T(l.arr)+'</small></div></div>').join('')+'</div>';
  m.classList.add('on');$('#mx').onclick=()=>m.classList.remove('on');m.onclick=e=>{if(e.target===m)m.classList.remove('on')}}
+
+/* ============ orari: partenze da stazioni e fermate (Transitous / MOTIS stoptimes) ============ */
+const isTransitPlace=p=>!p.custom&&p.val!=='airport'&&(p.g==='train'||p.g==='bus'||p.key==='railway'||p.key==='public_transport'||p.val==='bus_stop'||p.val==='bus_station');
+const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\b(stazione|fermata|stop|di|del|della|la|il|lo)\b/g,' ').replace(/\s+/g,' ').trim();
+async function trStopId(p){if(p._stopId)return p._stopId;
+ const pick=(arr)=>{arr=(arr||[]).filter(x=>x&&x.id&&(x.type==='STOP'||x.type==null));if(!arr.length)return null;const n=nrm(p.name);let best=null,bs=-1e9;arr.forEach(x=>{const d=(x.lat!=null?dist({lat:p.lat,lon:p.lon},{lat:x.lat,lon:x.lon}):300);const nn=nrm(x.name);const nm=nn&&n&&(nn===n?400:(nn.includes(n)||n.includes(nn))?250:0);const sc=nm-d;if(d<500&&sc>bs){bs=sc;best=x}});return best&&best.id}
+ let id=null;
+ try{id=pick(await trGet(TR_BASE+'v1/reverse-geocode?place='+p.lat.toFixed(6)+','+p.lon.toFixed(6)+'&type=STOP'))}catch(e){}
+ if(!id)try{id=pick(await trGet(TR_BASE+'v1/geocode?text='+encodeURIComponent(p.name)+'&type=STOP&place='+p.lat.toFixed(5)+','+p.lon.toFixed(5)))}catch(e){}
+ if(id)p._stopId=id;return id}
+async function trDepartures(p){const id=await trStopId(p);if(!id)return{none:true};
+ let j=null,err=null;for(const v of['v5','v4','v1']){try{j=await trGet(TR_BASE+v+'/stoptimes?stopId='+encodeURIComponent(id)+'&n=40&radius=150&time='+encodeURIComponent(new Date().toISOString()));break}catch(e){err=e;if(!(e.status===404||e.status===410||e.status===400))break}}
+ if(!j)throw err||new Error('stoptimes');
+ const now=Date.now();
+ let L=(j.stopTimes||[]).map(x=>{const pl=x.place||{};const dep=trTime(pl.departure||pl.arrival),sch=trTime(pl.scheduledDeparture||pl.scheduledArrival);const k=TRK(x.mode);
+  return{k,dep,sch,delay:isFinite(sch)&&isFinite(dep)?Math.round((dep-sch)/60000):0,rt:!!x.realTime,canc:!!(x.cancelled||x.tripCancelled),line:x.displayName||x.routeShortName||'',head:x.headsign||(x.tripTo&&x.tripTo.name)||'',color:trHex(x.routeColor,TRCOL[k]),tcolor:trHex(x.routeTextColor,'#ffffff'),track:pl.track||pl.scheduledTrack||'',agency:x.agencyName||''}}).filter(x=>isFinite(x.dep)&&x.dep>=now-60000);
+ const f=p.g==='bus'?L.filter(x=>x.k==='bus'):p.g==='train'?L.filter(x=>x.k!=='bus'):L;if(f.length)L=f;
+ L.sort((a,b)=>a.dep-b.dep);return{list:L}}
+function depRow(x){const T=t=>fmtTime(new Date(t));const mins=Math.round((x.dep-Date.now())/60000);const when=x.canc?'<b style="color:#ff453a">Soppresso</b>':(mins<=0?'<b>ora</b>':mins<60?'tra <b>'+mins+' min</b>':'');
+ const day=new Date(x.dep).toDateString()!==new Date().toDateString()?new Date(x.dep).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})+' · ':'';
+ return '<div class="tleg"><div class="tg">'+T(x.dep)+(x.delay>=1&&!x.canc?'<small style="color:#ff453a">+'+x.delay+' min</small>':x.rt&&!x.canc?'<small style="color:#30d158">in orario</small>':'')+'</div><div class="tb"><span class="tl"><i style="background:'+x.color+';color:'+x.tcolor+'">'+ic(GLYPH[trG(x.k)],14)+esc(x.line||TRS[x.k])+'</i></span> <b>'+esc(x.head||'')+'</b><small>'+day+when+(x.track?(when||day?' · ':'')+(x.k==='bus'?'stallo ':'binario ')+esc(x.track):'')+(x.agency?' · '+esc(x.agency):'')+'</small></div></div>'}
+async function renderDeps(p){const el=$('#deps');if(!el||!isTransitPlace(p))return;
+ el.innerHTML='<div class="sec" style="margin-top:16px">Prossime partenze</div><div class="card" style="padding:4px 14px">'+skeleton()+'</div>';
+ let r;try{r=await trDepartures(p)}catch(e){if(placeSel!==p||!$('#deps'))return;$('#deps').innerHTML='<div class="sec" style="margin-top:16px">Prossime partenze</div><div class="card"><div class="krow" style="color:var(--sub)">Orari non raggiungibili ora.</div><div class="krow" id="depRetry"><span class="b">Riprova</span></div></div>';$('#depRetry').onclick=()=>{p._stopId=null;renderDeps(p)};return}
+ if(placeSel!==p||!$('#deps'))return;const box=$('#deps');
+ if(r.none||!r.list.length){box.innerHTML='<div class="sec" style="margin-top:16px">Prossime partenze</div><div class="card"><div class="krow" style="color:var(--sub)">Nessun orario disponibile per questa '+(p.g==='bus'?'fermata':'stazione')+'. Non tutte le zone sono coperte dai dati.</div></div>';return}
+ let n=8;const draw=()=>{box.innerHTML='<div class="between" style="margin-top:16px"><div class="sec" style="margin:0 4px">Prossime partenze</div><button class="chip" id="depRef">Aggiorna</button></div><div class="card" style="padding:0 14px">'+r.list.slice(0,n).map(depRow).join('')+(r.list.length>n?'<div class="krow" id="depMore"><span class="b">Mostra altre partenze</span></div>':'')+'</div>';
+  $('#depRef').onclick=()=>renderDeps(p);const m=$('#depMore');if(m)m.onclick=()=>{n=Math.min(40,n+12);draw()}};draw()}
 
 /* ============ indicazioni ============ */
 const MODEIC={auto:IC.car,pedestrian:IC.walk,bicycle:IC.bike,transit:GLYPH.bus};
@@ -1154,10 +1192,28 @@ function applyType(t){mapType=t;const vis=(id,v)=>{if(map.getLayer(id))map.setLa
  ROADIDS.forEach(id=>{if(!map.getLayer(id))return;const op=t==='sat'?.55:t==='trans'&&id!=='c-hwy'&&id!=='f-hwy'?.55:1;map.setPaintProperty(id,'line-opacity',op)});
  vis('rail-t',t==='trans');vis('rail',t!=='trans')}
 $('#btnType').onclick=()=>{const m=$('#modal');const th={std:THEME==='dark'?'linear-gradient(135deg,#33605c,#3c4c63 55%,#27357c)':'linear-gradient(135deg,#c8e5b5,#ebe7df 55%,#9fc9ee)',trans:'linear-gradient(135deg,#344152,#3c4c63),repeating-linear-gradient(45deg,#dfe3ff 0 2px,transparent 2px 10px)',sat:'linear-gradient(135deg,#27402b,#5a5240 50%,#1c3558)'};
- m.innerHTML='<div class="mb"><div class="between"><div class="title">Tipo di mappa</div><button class="xbtn" id="mx">'+ic(IC.x,18)+'</button></div><div class="mtypes">'+[['std','Standard'],['trans','Trasporti'],['sat','Satellite']].map(([k,n])=>'<button class="mt'+(mapType===k?' on':'')+'" data-t="'+k+'"><i style="background:'+th[k]+'"></i>'+n+'</button>').join('')+'</div><button class="offopen" id="offOpen">Mappe offline</button></div>';m.classList.add('on');
+ m.innerHTML='<div class="mb"><div class="between"><div class="title">Tipo di mappa</div><button class="xbtn" id="mx">'+ic(IC.x,18)+'</button></div><div class="mtypes">'+[['std','Standard'],['trans','Trasporti'],['sat','Satellite']].map(([k,n])=>'<button class="mt'+(mapType===k?' on':'')+'" data-t="'+k+'"><i style="background:'+th[k]+'"></i>'+n+'</button>').join('')+'</div><button class="offopen" id="offOpen">Mappe offline</button><button class="offopen" id="updOpen" style="margin-top:10px">Controlla aggiornamenti</button></div>';m.classList.add('on');$('#updOpen').onclick=()=>{m.classList.remove('on');checkUpdate(true)};
  $('#offOpen').onclick=openOffline;$('#mx').onclick=()=>m.classList.remove('on');m.onclick=e=>{if(e.target===m)m.classList.remove('on')};$$('.mt',m).forEach(b=>b.onclick=()=>{applyType(b.dataset.t);m.classList.remove('on')})};
 $$('#legal a').forEach(a=>a.onclick=()=>{const k=a.dataset.l;const t={privacy:['Privacy','Questa app non usa account né cookie. Posizione e ricerche restano sul tuo dispositivo; per ricerche, percorsi e dettagli vengono inviate richieste ai servizi pubblici Photon, Valhalla, Overpass e Open-Meteo.'],termini:['Termini','Servizio dimostrativo basato su dati e server pubblici gratuiti, soggetti a limiti d’uso. Non usare per la guida senza prestare attenzione alla strada.'],legali:['Informazioni legali','Dati mappa © OpenStreetMap contributors · Tile vettoriali OpenFreeMap · Rilievo Mapzen/AWS Terrain Tiles · Ricerca Photon (Komoot) · Percorsi Valhalla · Quote Open-Meteo.'],immagini:['Immagini','Immagini satellitari: Esri, Maxar, Earthstar Geographics e community GIS.']}[k];alertBox(t[0],t[1])});
 
+
+/* ============ aggiornamenti dall'app (GitHub Releases) ============ */
+const Updater=NATIVE?((CAP.Plugins&&CAP.Plugins.Updater)||(CAP.registerPlugin?CAP.registerPlugin('Updater'):null)):null;
+let BUILD=null;
+async function buildInfo(){if(BUILD)return BUILD;try{const r=await fetch('build.json?'+Date.now());BUILD=r.ok?await r.json():{}}catch(e){BUILD={}}return BUILD}
+async function checkUpdate(manual){const b=await buildInfo();
+ if(!b.repo){if(manual)alertBox('Aggiornamenti','Questa copia dell’app non conosce il suo repository GitHub. Compila di nuovo con il workflow aggiornato.');return}
+ let j;try{j=await geoJ('https://api.github.com/repos/'+b.repo+'/releases/tags/latest',12000)}catch(e){if(manual)alertBox('Aggiornamenti','Impossibile controllare ora. Riprova tra poco.');return}
+ const nb=parseInt(String((j&&j.body)||'').replace(/\D+/g,''))||0,cur=+b.build||0;
+ const as=(j.assets||[]).find(a=>/\.apk$/i.test(a.name));
+ if(!as||!nb){if(manual)alertBox('Aggiornamenti','Nessuna versione trovata su GitHub.');return}
+ if(nb<=cur){if(manual)alertBox('Aggiornamenti','Hai già l’ultima versione.\nInstallata: build '+cur+'.');return}
+ if(!manual&&store.get('upd_skip',0)===nb)return;
+ const m=$('#modal');m.innerHTML='<div class="dlg"><h4>Aggiornamento disponibile</h4><p>Nuova build '+nb+' (hai la '+cur+').\nI tuoi preferiti e le mappe offline restano.</p><button id="uOk">Scarica e installa</button><button id="uNo" style="color:var(--sub);font-weight:500">Più tardi</button></div>';m.classList.add('on');
+ $('#uNo').onclick=()=>{store.set('upd_skip',nb);m.classList.remove('on')};
+ $('#uOk').onclick=async()=>{const url=as.browser_download_url;
+  if(Updater){try{await Updater.install({url});m.innerHTML='<div class="dlg"><h4>Download in corso…</h4><p>Quando finisce, Android ti chiede di installare. Tocca «Aggiorna».</p><button id="uX">OK</button></div>';$('#uX').onclick=()=>m.classList.remove('on')}catch(e){if(String(e&&e.message||e).indexOf('perm')>=0){m.innerHTML='<div class="dlg"><h4>Serve un permesso</h4><p>Abilita «Consenti da questa fonte» per Mappe nella schermata che si è aperta, poi torna qui e riprova.</p><button id="uX">OK</button></div>';$('#uX').onclick=()=>m.classList.remove('on')}else{m.classList.remove('on');window.open(url,'_blank')}}}
+  else{m.classList.remove('on');window.open(url,'_blank')}}}
 
 /* ============ mappe offline ============ */
 const OFFHOST=/^https:\/\/(tiles\.openfreemap\.org|s3\.amazonaws\.com\/elevation-tiles-prod)\//;
@@ -1372,6 +1428,7 @@ function initLinks(){if(window.__sharedText)setTimeout(()=>window.__shared(windo
  try{A.getLaunchUrl().then(r=>{if(r&&r.url)setTimeout(()=>handleLink(r.url),1800)}).catch(()=>{})}catch(e){}}
 
 init();setTimeout(()=>{initBack();initLinks()},300);
+if(NATIVE)setTimeout(()=>{const t=store.get('upd_t',0);if(Date.now()-t>6*3600e3){store.set('upd_t',Date.now());checkUpdate(false)}},6000);
 </script>
 </body>
 </html>

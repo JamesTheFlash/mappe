@@ -37,7 +37,7 @@ jobs:
       - name: Plugin nativo Isola Dinamica (Xiaomi)
         run: |
           cp native/java/*.java android/app/src/main/java/it/mappe/app/
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-feature android:name="android.hardware.location.gps" android:required="false" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />\n    <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-feature android:name="android.hardware.location.gps" android:required="false" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />\n    <uses-permission android:name=\"android.permission.REQUEST_INSTALL_PACKAGES\" />\n    <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n</manifest>#' android/app/src/main/AndroidManifest.xml
 
       - name: "Link geo e Google Maps aperti da Mappe"
         run: python3 native/patch_manifest.py android/app/src/main/AndroidManifest.xml
@@ -49,6 +49,11 @@ jobs:
         run: |
           f=android/app/src/main/res/values/colors.xml
           [ -f "$f" ] && sed -i 's/#303F9F/#1c1c1e/;s/#3F51B5/#1c1c1e/' "$f" || true
+
+      - name: Info build (serve all'aggiornamento dall'app)
+        run: |
+          printf '{"build":%s,"repo":"%s","sha":"%s"}' "${{ github.run_number }}" "${{ github.repository }}" "${{ github.sha }}" > www/build.json
+          cat www/build.json
 
       - name: Sync
         run: npx cap sync android
@@ -117,5 +122,6 @@ jobs:
         with:
           tag_name: latest
           name: Mappe (ultima build)
+          body: "build ${{ github.run_number }}"
           files: Mappe.apk
           make_latest: true

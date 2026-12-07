@@ -59,3 +59,8 @@ Modifica `www/index.html` e rilancia `bash push.sh`.
 - **Ricerca di riserva** (v1.7.2): se Photon non risponde («Servizio non disponibile»), la ricerca passa a Nominatim; le richieste dall’app nativa non dipendono più dal browser.
 - **GPS ogni secondo**: la posizione ora viene dal GPS nativo di Android (1 Hz) invece che dal plugin Geolocation; se non disponibile, torna al vecchio metodo.
 - **Isola dinamica Xiaomi**: layout nuovo (icona + titolo a sinistra, testo breve a destra), anello di avanzamento nell'isola piccola, icone disegnate (freccia, pedone, autobus, bandierina), conto alla rovescia per l'attesa del mezzo.
+
+## Novità v1.8
+- **Stazioni e fermate separate**: nella schermata iniziale ci sono «Stazioni» (treni e metro, icona verde acqua) e «Fermate bus» (icona verde). Aggiunte anche le categorie Bar e Ospedale. Se Overpass non risponde, le categorie usano Photon come riserva.
+- **Orari**: aprendo una stazione o una fermata compare «Prossime partenze» (ora, linea, destinazione, binario/stallo, ritardo e tempo reale se disponibili) da Transitous. La copertura dipende dai dati caricati per la tua zona.
+- **Aggiornamento dall'app**: Mappa → tipo di mappa → «Controlla aggiornamenti» (e controllo automatico ogni 6 ore). Scarica l'APK dall'ultima release e apre l'installazione sopra la versione attuale. La prima volta Android chiede di consentire «Installa app sconosciute» per Mappe. Richiede una nuova build con il workflow aggiornato (scrive `www/build.json` e il numero di build nella release).
