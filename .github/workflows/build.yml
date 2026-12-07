@@ -82,6 +82,11 @@ jobs:
       - name: Rinomina APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Mappe.apk
 
+      - name: Impronta della firma (deve restare uguale a ogni build)
+        run: |
+          keytool -printcert -jarfile Mappe.apk | grep -E "Owner|SHA256" || true
+          grep -n "versionCode" android/app/build.gradle || true
+
       - uses: actions/upload-artifact@v4
         with:
           name: Mappe-apk

@@ -14,14 +14,26 @@ f="""
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
             <data android:scheme="http" />
-            <data android:host="maps.google.com" />
             <data android:host="www.google.com" />
             <data android:host="google.com" />
             <data android:host="www.google.it" />
-            <data android:host="maps.app.goo.gl" />
+            <data android:host="google.it" />
             <data android:host="goo.gl" />
             <data android:pathPrefix="/maps" />
-            <data android:pathPrefix="/" />
+        </intent-filter>
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+            <data android:scheme="http" />
+            <data android:host="maps.google.com" />
+            <data android:host="maps.app.goo.gl" />
+        </intent-filter>
+        <intent-filter>
+            <action android:name="android.intent.action.SEND" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:mimeType="text/plain" />
         </intent-filter>
 """
 i=s.index("</activity>")

@@ -616,22 +616,21 @@ const DD=new Map(),WP=new Map();const pkey=p=>p.id||(p.lat+','+p.lon);
 async function details(p){if(p.custom){p.tags=p.tags||{};return p.tags}
  const K=pkey(p);if(DD.has(K)&&p.tags&&!p._tf)return DD.get(K);
  const job=(async()=>{
-  if(!p.tags||p._tf){p._tf=false;let els=[];
-   try{
-    if(p.osm&&p.osm.id){const ty={N:'node',W:'way',R:'relation'}[p.osm.t]||'node';const j=await overpass('[out:json][timeout:12];'+ty+'('+p.osm.id+');out tags center;');els=j.elements||[]}
-    if(p.name&&p.name!=='Luogo'&&!(els[0]&&els[0].tags&&els[0].tags.opening_hours)){
+  if(!p.tags||p._tf){p._tf=false;let els=[],fails=0;
+   if(p.osm&&p.osm.id){try{const ty={N:'node',W:'way',R:'relation'}[p.osm.t]||'node';const j=await overpass('[out:json][timeout:12];'+ty+'('+p.osm.id+');out tags center;');els=j.elements||[]}catch(e){fails++}}
+   if(p.name&&p.name!=='Luogo'&&!(els[0]&&els[0].tags&&els[0].tags.opening_hours)){try{
      const rx=p.name.replace(/[^\p{L}\p{N} '’-]/gu,'.');
-     const j=await overpass('[out:json][timeout:15];nwr["name"~"^'+rx+'$",i](around:150,'+p.lat.toFixed(5)+','+p.lon.toFixed(5)+');out tags center 15;');
-     els=els.concat((j.elements||[]).filter(e=>!els.some(x=>x.type===e.type&&x.id===e.id)))}
-   }catch(e){p._tf=true}
-   p.tags=pickTags(p,els);if(els.length)p._tf=false}
+     const j=await overpass('[out:json][timeout:15];nwr["name"~"^'+rx+'$",i](around:250,'+p.lat.toFixed(5)+','+p.lon.toFixed(5)+');out tags center 15;');
+     els=els.concat((j.elements||[]).filter(e=>!els.some(x=>x.type===e.type&&x.id===e.id)))}catch(e){fails++}}
+   p._hd={n:els.length,fails};p._tf=fails>0&&!els.length;
+   p.tags=pickTags(p,els)}
   const t=p.tags;
   if(!t.opening_hours){try{const w=await wikiFor(p);const q=t.wikidata||(w&&w.qid);
     if(q&&/^Q\d+$/.test(q)){const j=await overpass('[out:json][timeout:12];nwr["wikidata"="'+q+'"];out tags center 6;');
      for(const e of(j.elements||[])){const et=e.tags||{};if(et.opening_hours){for(const k of HKEYS)if(!t[k]&&et[k])t[k]=et[k];break}}}}catch(e){}}
   const web=t.website||t['contact:website'];
   if(!t.opening_hours&&web&&!p._site){p._site=1;siteHours(/^https?:/i.test(web)?web:'https://'+web).then(h=>{if(h&&!p.tags.opening_hours){p.tags.opening_hours=h;if(placeSel===p&&view==='place'&&!sheet.classList.contains('swap'))renderPlace(p)}}).catch(()=>{})}
-  p._hn=t.opening_hours?'':(p._tf?'Servizio orari non raggiungibile: riprova più tardi.':(Object.keys(t).length?'Nessun orario presente su OpenStreetMap per questo luogo.':'Luogo non trovato su OpenStreetMap.'));
+  p._hn=t.opening_hours?'':(p._tf?'Servizio orari non raggiungibile: riprova più tardi.':(p._hd&&p._hd.n?'OpenStreetMap: '+p._hd.n+(p._hd.n>1?' luoghi trovati':' luogo trovato')+', ma senza orari.':'Nessun luogo con questo nome su OpenStreetMap.'));
   return t})();
  DD.set(K,job);return job}
 /* descrizione da Wikipedia (it): per id Wikipedia, tag wikipedia/wikidata OSM, oppure ricerca geografica per nome */
@@ -1149,7 +1148,8 @@ async function handleLink(u){if(!u)return;let url=u;
  if(p.lat!=null&&isFinite(p.lat)){map.flyTo({center:[p.lon,p.lat],zoom:16,duration:800});dropPin({lat:p.lat,lng:p.lon})}
  else if(p.name){renderSearch({q:p.name});suggest(p.name);setSnap('full')}
  else toast('Link non riconosciuto')}
-function initLinks(){const A=CAP&&CAP.Plugins&&CAP.Plugins.App;if(!A||!A.addListener)return;try{A.addListener('appUrlOpen',e=>handleLink(e&&e.url))}catch(e){}
+window.__shared=t=>{const m=String(t||'').match(/(https?:\/\/\S+|geo:\S+)/);handleLink(m?m[1]:String(t||'').trim())};
+function initLinks(){if(window.__sharedText)setTimeout(()=>window.__shared(window.__sharedText),1500);const A=CAP&&CAP.Plugins&&CAP.Plugins.App;if(!A||!A.addListener)return;try{A.addListener('appUrlOpen',e=>handleLink(e&&e.url))}catch(e){}
  try{A.getLaunchUrl().then(r=>{if(r&&r.url)setTimeout(()=>handleLink(r.url),1800)}).catch(()=>{})}catch(e){}}
 
 init();setTimeout(()=>{initBack();initLinks()},300);
