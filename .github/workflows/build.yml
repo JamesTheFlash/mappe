@@ -50,6 +50,13 @@ jobs:
       - name: Sync
         run: npx cap sync android
 
+      - name: Firma fissa + numero di versione (così l'APK si installa sopra la versione precedente)
+        run: |
+          mkdir -p ~/.android
+          cp native/debug.keystore ~/.android/debug.keystore
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          grep -n "versionCode" android/app/build.gradle
+
       - name: Mirror Maven (evita errori 429 di Maven Central)
         run: |
           mkdir -p ~/.gradle/init.d

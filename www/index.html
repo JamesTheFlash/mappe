@@ -503,9 +503,14 @@ async function photon(q,{bbox,limit=8}={}){const r=ref();const mk=lang=>{const u
  let j;try{j=await api(mk(photonLang))}catch(e){if(photonLang&&e.status===400){photonLang=false;j=await api(mk(false))}else throw e}
  const out=(j.features||[]).map(normPhoton);pcache.set(key,out);return out}
 function withDist(list){const r=ref();list.forEach(p=>p.d=dist(r,p));return list}
-async function searchPlaces(q){const r=ref();let near=[];try{near=await photon(q,{bbox:bboxAround(r,60),limit:10})}catch(e){if(e.name==='AbortError'||e.status)throw e;throw e}
- let all=withDist(near.slice()).sort((a,b)=>a.d-b.d);if(all.length<4){try{const far=withDist(await photon(q,{limit:8}));far.forEach(f=>{if(!all.some(x=>x.id===f.id&&x.name===f.name))all.push(f)});}catch(e){}}
- return all.slice(0,12)}
+async function searchPlaces(q){const r=ref();
+ const [nr,gl]=await Promise.all([photon(q,{bbox:bboxAround(r,60),limit:8}).catch(()=>[]),photon(q,{limit:10}).catch(()=>[])]);
+ if(!nr.length&&!gl.length){await photon(q,{limit:8})}
+ const seen=new Set(),out=[];const add=p=>{const k=p.id+'|'+p.name;if(seen.has(k))return;seen.add(k);out.push(p)};
+ const near=withDist(nr.slice()).sort((a,b)=>a.d-b.d),glob=withDist(gl.slice());
+ const big=p=>p.key==='place'||p.key==='boundary';
+ glob.filter(big).slice(0,3).forEach(add);near.slice(0,6).forEach(add);glob.forEach(add);near.forEach(add);
+ return out.slice(0,12)}
 const OVPS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];const OVP=OVPS[0];const ocache=new Map();
 async function overpass(ql){if(ocache.has(ql))return ocache.get(ql);let err;for(const u of OVPS){try{const j=await api(u+'?data='+encodeURIComponent(ql),{timeout:15000});if(j&&j.elements){ocache.set(ql,j);return j}}catch(e){err=e}}throw err||new Error('overpass')}
 function fromOverpass(el){const t=el.tags||{};let key='',val='';for(const k of['amenity','tourism','shop','historic','leisure','railway','public_transport','office']){if(t[k]){key=k;val=t[k];break}}
@@ -547,7 +552,7 @@ function renderSearch(opts={}){view=pickCb?'pick':'search';placeSel=null;hideLoo
  const q=$('#q');q.value=opts.q||'';$('#qx').hidden=!q.value;
  q.onfocus=()=>setSnap('full');
  q.oninput=()=>{$('#qx').hidden=!q.value;clearTimeout(deb);deb=setTimeout(()=>suggest(q.value.trim()),250)};
- q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q.blur();nearbyText(q.value.trim(),'near')}};
+ q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q.blur();suggest(q.value.trim())}};
  $('#qx').onclick=()=>{q.value='';$('#qx').hidden=true;q.focus();suggest('')};
  $('#qc').onclick=()=>{q.value='';q.blur();$('#qx').hidden=true;if(pickCb){pickCb=null;renderDir();return}setResMarkers([]);renderHome();setSnap('mid')};
  if(opts.q)suggest(opts.q);else renderHome();setSnap(opts.snap||'mid')}
@@ -837,6 +842,8 @@ function onFix(pos){if(!nav||nav.done||!pos)return;const r=nav.route,s=snapRoute
  const tot=r.cum[r.cum.length-1],remain=Math.max(0,tot-s.along);
  let k=nav.mi;while(k<r.mans.length-1&&r.cum[r.mans[k].begin]<=s.along+2)k++;nav.mi=k;const m=r.mans[k]||r.mans[r.mans.length-1];const dm=Math.max(0,r.cum[m.begin]-s.along);
  const ann=nav.mode==='auto'?260:nav.mode==='bicycle'?100:45;
+ const far=nav.mode==='auto'?900:nav.mode==='bicycle'?280:110;
+ if(dm<=far&&dm>ann+90&&!nav.spoken[k+'f']&&!isDest(m.type)){nav.spoken[k+'f']=1;speak('Tra '+(dm<1000?Math.round(dm/50)*50+' metri':(dm/1000).toFixed(1).replace('.',',')+' chilometri')+', '+m.pre.replace(/^./,c=>c.toLowerCase()))}
  if(dm<=ann&&!nav.spoken[k+'p']){nav.spoken[k+'p']=1;speak(isDest(m.type)?m.pre:(dm>60?'Tra '+(dm<1000?Math.round(dm/10)*10+' metri':(dm/1000).toFixed(1).replace('.',',')+' chilometri')+', ':'')+m.pre.replace(/^./,c=>dm>60?c.toLowerCase():c))}
  if(remain<(nav.mode==='auto'?30:15)){nav.done=true;speak('Sei arrivato a destinazione.');toast('Sei arrivato',nav.dest?nav.dest.name:'');setTimeout(()=>{if(nav)endNav()},5000)}
  $('#navtop').innerHTML=arrowSvg(m.type)+'<div><div class="d">'+(isDest(m.type)?'Arrivo':fmtNav(dm))+'</div><div class="x">'+esc(m.text)+'</div></div>';
@@ -880,10 +887,10 @@ function onGps(pos){const c=pos.coords;if(c.accuracy>150&&kf)return;
  if(nav){clearTimeout(nav.simTimer);onFix(p);return}}
 function onGpsErr(e){if(e.code===1){alertBox('Posizione non disponibile','Consenti l’accesso alla posizione nelle impostazioni per vedere dove ti trovi e calcolare i percorsi. Le altre funzioni continuano a funzionare.')}else toast('Segnale GPS debole','Non riesco a determinare la tua posizione.')}
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());let gpsOn=false;
-const Island=(NATIVE&&CAP.registerPlugin)?CAP.registerPlugin('Island'):null;let isl={ok:null,last:0,key:'',pend:null,exp:-1};
+const Island=NATIVE?((CAP.Plugins&&CAP.Plugins.Island)||(CAP.registerPlugin?CAP.registerPlugin('Island'):null)):null;let isl={ok:null,last:0,key:'',pend:null,exp:-1};
 const ISD=[];const isd=m=>ISD.push(m);
 function isdShow(){const m=$('#modal');m.innerHTML='<div class="mb"><div class="between"><div class="title">Diagnostica notifiche</div><button class="xbtn" id="mx">'+ic(IC.x,18)+'</button></div><pre style="white-space:pre-wrap;font-size:13px;user-select:text;margin-top:12px">'+esc(ISD.join('\n'))+'</pre></div>';m.classList.add('on');$('#mx').onclick=()=>m.classList.remove('on');m.onclick=e=>{if(e.target===m)m.classList.remove('on')}}
-async function islandStart(){ISD.length=0;isl.sent=false;isl.shown=false;isd('NATIVE='+NATIVE+' · plugin='+(Island?'registrato':'ASSENTE'));
+async function islandStart(){ISD.length=0;isl.sent=false;isl.shown=false;isd('NATIVE='+NATIVE+' · plugin='+(Island?'registrato':'ASSENTE')+' · Plugins='+Object.keys(CAP.Plugins||{}).join(','));
  clearTimeout(isl.dt);isl.dt=setTimeout(()=>{if(!isl.sent&&!isl.shown){isl.shown=true;isd('Nessuna conferma dopo 7 s (ok='+isl.ok+')');isdShow()}},7000);
  if(!Island)return;
  try{const s=await Island.ensure();isd('ensure: '+JSON.stringify(s));isl.ok=!!s.notif;

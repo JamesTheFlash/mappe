@@ -40,3 +40,6 @@ Modifica `www/index.html` e rilancia `bash push.sh`.
 - **Foto**: striscia di foto (tag OSM, immagine principale di Wikipedia, foto geolocalizzate di Wikimedia Commons) sotto i pulsanti.
 - **Isola**: `islandProperty` ora è anche al livello di `param_v2` come nello schema Xiaomi, più le chiavi Android 16. Per vederla: Impostazioni → Notifiche → Mappe → abilita «Notifiche in primo piano»/HyperIsland e «Notifiche fluttuanti».
 - Look Around resta gratuito (nessuna chiave API).
+- **Aggiornamenti senza disinstallare**: l'APK è firmato con la chiave fissa `native/debug.keystore` e il numero di versione cresce a ogni build. Dopo l'ultima disinstallazione, ogni nuova versione si installa sopra la precedente mantenendo preferiti e mappe offline.
+- **Ricerca**: cerca sia vicino a te sia in tutta Italia/mondo; città e regioni compaiono in cima.
+- **Plugin notifiche**: ora viene trovato in `Capacitor.Plugins` (prima risultava assente).
