@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(IslandPlugin.class);
+        registerPlugin(NavKitPlugin.class);
         super.onCreate(savedInstanceState);
         handleShare(getIntent());
     }
@@ -21,9 +22,15 @@ public class MainActivity extends BridgeActivity {
 
     /** "Condividi → Mappe": il testo condiviso (di solito un link Google Maps) viene passato alla pagina. */
     private void handleShare(Intent i) {
-        if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return;
-        final String t = i.getStringExtra(Intent.EXTRA_TEXT);
-        if (t == null) return;
+        if (i == null) return;
+        String tx = null;
+        if (Intent.ACTION_SEND.equals(i.getAction())) tx = i.getStringExtra(Intent.EXTRA_TEXT);
+        else if (Intent.ACTION_PROCESS_TEXT.equals(i.getAction())) {
+            CharSequence c = i.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT);
+            if (c != null) tx = c.toString();
+        }
+        if (tx == null) return;
+        final String t = tx;
         final String js = "window.__sharedText=" + JSONObject.quote(t) + ";if(window.__shared)window.__shared(window.__sharedText);";
         getWindow().getDecorView().postDelayed(() -> {
             try { getBridge().getWebView().evaluateJavascript(js, null); } catch (Throwable ignored) { }

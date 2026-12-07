@@ -43,3 +43,11 @@ Modifica `www/index.html` e rilancia `bash push.sh`.
 - **Aggiornamenti senza disinstallare**: l'APK è firmato con la chiave fissa `native/debug.keystore` e il numero di versione cresce a ogni build. Dopo l'ultima disinstallazione, ogni nuova versione si installa sopra la precedente mantenendo preferiti e mappe offline.
 - **Ricerca**: cerca sia vicino a te sia in tutta Italia/mondo; città e regioni compaiono in cima.
 - **Plugin notifiche**: ora viene trovato in `Capacitor.Plugins` (prima risultava assente).
+
+## Novità v1.6
+- **Aggiornamento senza disinstallare**: l'APK ora è firmato in modo esplicito con `native/debug.keystore` e la build **fallisce** se l'impronta della firma non coincide con quella della chiave (la trovi nel log di GitHub Actions, passo «Verifica firma»). Android rifiuta ("App non installata") solo se la versione già installata è stata firmata con un'altra chiave: in quel caso serve un'ultima disinstallazione, poi ogni versione si installa sopra.
+- **Trasporti pubblici**: nelle indicazioni c'è il quarto pulsante (autobus). Mostra le soluzioni con autobus/pullman, treni, metro, tram e traghetti (orari, linee, cambi, fermate, tempo reale se disponibile). «Mezzi» filtra per tipo di mezzo, «Dettagli» elenca i passaggi. Dati: Transitous (gratuito, nessuna chiave). La copertura dipende dai dati caricati da Transitous nella tua zona.
+- **Minuti sul percorso**: bolle molto più piccole, non coprono più la mappa.
+- **Link Google Maps**: Android assegna i link `maps.google.com` ecc. alle app Google, quindi Mappe non può aprirli da sola. Modi per usarli: *Condividi → Mappe* da Google Maps; copiare il link e aprire Mappe (compare «Apri»); incollarlo nella barra di ricerca; selezionare del testo in qualsiasi app e scegliere *Mappe*.
+- **Navigazione**: voce nativa Android (Text-to-Speech), servizio in primo piano per tenere attivi GPS e voce quando esci dall'app, GPS meno "pigro" con riavvio automatico se il segnale si ferma, schermata Indicazioni che non riappare più sotto la navigazione, tolti i popup di diagnostica e la simulazione automatica.
+- Su Xiaomi: Impostazioni → App → Mappe → Risparmio energetico → «Nessuna restrizione», altrimenti il sistema può fermare il GPS a schermo spento.
