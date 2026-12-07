@@ -1,13 +1,15 @@
 {
   "name": "mappe",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Mappe \u2013 app mobile",
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/core": "^6.2.0",
     "@capacitor/geolocation": "^6.1.0",
-    "maplibre-gl": "4.7.1"
+    "maplibre-gl": "4.7.1",
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/share": "^6.0.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",

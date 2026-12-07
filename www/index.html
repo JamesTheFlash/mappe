@@ -548,7 +548,7 @@ async function suggest(q){const my=++reqId;if(!q){renderHome();return}
 function wireActs(q){const a=$('[data-act=near]',bodyEl),b=$('[data-act=area]',bodyEl);if(a)a.onclick=()=>nearbyText(q,'near');if(b)b.onclick=()=>nearbyText(q,'area')}
 let deb;
 function renderSearch(opts={}){view=pickCb?'pick':'search';placeSel=null;hideLook();
- headEl.innerHTML='<div class="title">'+(pickCb?esc(pickCb.title):'Mappe<span class="beta">BETA</span>')+'</div><div class="sbar"><label class="field">'+ic(IC.search,20)+'<input id="q" type="search" placeholder="'+(pickCb?'Cerca un luogo':'Cerca luoghi o indirizzi')+'" autocomplete="off" autocorrect="off" enterkeyhint="search"><button class="clr" id="qx" hidden aria-label="Cancella">'+ic(IC.x,14)+'</button></label><button class="link" id="qc">Annulla</button></div>';
+ headEl.innerHTML='<div class="title">'+(pickCb?esc(pickCb.title):'Mappe')+'</div><div class="sbar"><label class="field">'+ic(IC.search,20)+'<input id="q" type="search" placeholder="'+(pickCb?'Cerca un luogo':'Cerca luoghi o indirizzi')+'" autocomplete="off" autocorrect="off" enterkeyhint="search"><button class="clr" id="qx" hidden aria-label="Cancella">'+ic(IC.x,14)+'</button></label><button class="link" id="qc">Annulla</button></div>';
  const q=$('#q');q.value=opts.q||'';$('#qx').hidden=!q.value;
  q.onfocus=()=>setSnap('full');
  q.oninput=()=>{$('#qx').hidden=!q.value;clearTimeout(deb);deb=setTimeout(()=>suggest(q.value.trim()),250)};
@@ -631,6 +631,7 @@ async function details(p){if(p.custom){p.tags=p.tags||{};return p.tags}
      for(const e of(j.elements||[])){const et=e.tags||{};if(et.opening_hours){for(const k of HKEYS)if(!t[k]&&et[k])t[k]=et[k];break}}}}catch(e){}}
   const web=t.website||t['contact:website'];
   if(!t.opening_hours&&web&&!p._site){p._site=1;siteHours(/^https?:/i.test(web)?web:'https://'+web).then(h=>{if(h&&!p.tags.opening_hours){p.tags.opening_hours=h;if(placeSel===p&&view==='place'&&!sheet.classList.contains('swap'))renderPlace(p)}}).catch(()=>{})}
+  p._hn=t.opening_hours?'':(p._tf?'Servizio orari non raggiungibile: riprova più tardi.':(Object.keys(t).length?'Nessun orario presente su OpenStreetMap per questo luogo.':'Luogo non trovato su OpenStreetMap.'));
   return t})();
  DD.set(K,job);return job}
 /* descrizione da Wikipedia (it): per id Wikipedia, tag wikipedia/wikidata OSM, oppure ricerca geografica per nome */
@@ -692,7 +693,7 @@ function renderPlace(p){if(p.custom)return renderPin(p);const t=p.tags||{};
  const hours=t.opening_hours,open=isOpen(hours),hs=hours?ohStatus(hours):'';const phone=t.phone||t['contact:phone'],web=t.website||t['contact:website'];
  const tick=t['ticket:url']||(t['tickets:official']==='yes'&&web)||((t.fee==='yes'||/museum|attraction|gallery/.test(p.val||''))&&web&&/museum|attraction|gallery|zoo|theme_park/.test(p.val||'')?web:null);
  const pays=[];if(t['payment:credit_cards']==='yes'||t['payment:debit_cards']==='yes'||t['payment:cards']==='yes')pays.push('<i>'+ic(IC.card,20)+'</i>');if(t['payment:contactless']==='yes')pays.push('<i>'+ic(IC.wave,20)+'</i>');if(t['payment:cash']==='yes')pays.push('<i>'+ic(IC.cash,20)+'</i>');
- const rating=t.rating||t['stars'];const cols=['<div><h6>Orari</h6><div class="v '+(open===true?'ok':open===false?'no':'')+'">'+(open===true?'Aperto':open===false?'Chiuso':'N/D')+'</div>'+(hs?'<div class="hs">'+esc(hs)+'</div>':'')+'</div>'];
+ const rating=t.rating||t['stars'];const cols=['<div><h6>Orari</h6><div class="v '+(open===true?'ok':open===false?'no':'')+'">'+(open===true?'Aperto':open===false?'Chiuso':'N/D')+'</div>'+(hs?'<div class="hs">'+esc(hs)+'</div>':(!hours&&p._hn?'<div class="hs">'+esc(p._hn)+'</div>':''))+'</div>'];
  if(rating&&!isNaN(parseFloat(rating)))cols.push('<div><h6>Valutazione</h6><div class="v star">★ '+String(rating).replace('.',',')+'</div></div>');if(pays.length)cols.push('<div><h6>Accetta</h6><div class="pays">'+pays.join('')+'</div></div>');
  const dsub=p.district?' · <s>'+esc(p.district)+'</s>':(p.city?' · <s>'+esc(p.city)+'</s>':'');
  const addr=addrOf(p,t);
@@ -702,7 +703,7 @@ function renderPlace(p){if(p.custom)return renderPin(p);const t=p.tags||{};
  '<div class="card" style="margin-top:16px">'+(addr?'<div class="krow"><div><small>Indirizzo</small>'+esc(addr)+'</div></div>':'')+(hours?'<div class="krow"><div><small>Orari di apertura</small><span style="white-space:pre-line">'+esc(ohLines(hours))+'</span></div></div>':'')+(phone?'<div class="krow"><div><small>Telefono</small><span class="b">'+esc(phone)+'</span></div></div>':'')+(web?'<div class="krow"><div><small>Sito web</small><span class="b">'+esc(web.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))+'</span></div></div>':'')+'</div>'+
  '<div class="card"><div class="krow" id="kShare"><span class="b">'+ic(IC.share,22)+'</span>Condividi</div><div class="krow" id="kFav"><span class="b">'+ic(IC.heart,22)+'</span>'+(isFav(p)?'Rimuovi dai preferiti':'Aggiungi ai preferiti')+'</div><div class="krow red" id="kRep">'+ic(IC.flag,22)+'Segnala un problema</div></div>';
  $('#pc').onclick=closePlace;$('#aGo').onclick=()=>openDirections(p);
- $('#kShare').onclick=async()=>{const url='https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lon;try{if(navigator.share)await navigator.share({title:p.name,text:p.name+(addr?' – '+addr:''),url});else{await navigator.clipboard.writeText(url);toast('Link copiato')}}catch(e){}};
+ $('#kShare').onclick=()=>shareLoc(p,typeof addr==='string'?addr:'');
  $('#kFav').onclick=()=>{toggleFav(p);renderPlace(p)};
  $('#kRep').onclick=()=>window.open('https://www.google.com/maps/place/'+p.lat+','+p.lon,'_blank');renderDesc(p);renderPhotos(p)}
 const PINSVG='<svg viewBox="0 0 60 72" width="60" height="72"><defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f26a4b"/><stop offset="1" stop-color="#c5372a"/></linearGradient></defs><path d="M22 50 30 64 38 50z" fill="#c9402f"/><circle cx="30" cy="30" r="27" fill="url(#rg)" stroke="#33201f" stroke-opacity=".55" stroke-width="3"/><circle cx="30" cy="22" r="7.2" fill="#0d0d10"/><rect x="27.6" y="27" width="4.8" height="19" rx="2.4" fill="#0d0d10"/><circle cx="30" cy="67" r="3.4" fill="#e5533a" stroke="#6b2018" stroke-width="1"/></svg>';
@@ -733,7 +734,7 @@ function renderPin(p){const l1=p.street?(p.street+(p.hn?' '+p.hn:'')):'',l2=[p.p
  '<div class="card"><div class="krow" id="kShare"><span class="b">'+ic(IC.share,22)+'</span>Condividi</div><div class="krow red" id="kDel">'+ic(IC.x,22)+'Rimuovi</div></div>';
  $('#pc').onclick=closePlace;$('#kDel').onclick=closePlace;$('#aGo').onclick=()=>openDirections(p);const g2=$('#kGo2');if(g2)g2.onclick=()=>openDirections(p);
  $('#kLL').onclick=async()=>{try{await navigator.clipboard.writeText(p.lat.toFixed(6)+', '+p.lon.toFixed(6));toast('Coordinate copiate')}catch(e){}};
- $('#kShare').onclick=async()=>{const url='https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lon;try{if(navigator.share)await navigator.share({title:p.name,url});else{await navigator.clipboard.writeText(url);toast('Link copiato')}}catch(e){}}}
+ $('#kShare').onclick=()=>shareLoc(p,typeof addr==='string'?addr:'')}
 async function dropPin(ll){const p={id:'pin:'+ll.lat.toFixed(5)+','+ll.lng.toFixed(5),name:'Posizione contrassegnata',lat:ll.lat,lon:ll.lng,key:'place',val:'pin',g:'pin',custom:true,district:'',city:''};
  try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}
  openPlace(p);
@@ -763,9 +764,25 @@ function decode(str){let i=0,lat=0,lon=0;const out=[];while(i<str.length){let r=
 function cumul(c){const a=[0];for(let i=1;i<c.length;i++)a.push(a[i-1]+dist({lat:c[i-1][1],lon:c[i-1][0]},{lat:c[i][1],lon:c[i][0]}));return a}
 function parseTrip(trip){let coords=[],mans=[];trip.legs.forEach(leg=>{const pts=decode(leg.shape);const off=coords.length?coords.length-1:0;(leg.maneuvers||[]).forEach(m=>mans.push({text:m.instruction||'',pre:m.verbal_pre_transition_instruction||m.instruction||'',post:m.verbal_post_transition_instruction||'',succ:m.verbal_succinct_transition_instruction||m.instruction||'',type:m.type,len:(m.length||0)*1000,begin:(m.begin_shape_index||0)+off,street:(m.street_names||[])[0]||''}));coords=coords.length?coords.concat(pts.slice(1)):pts});
  const r={time:trip.summary.time,len:trip.summary.length*1000,coords,mans};r.cum=cumul(coords);r.len=r.cum[r.cum.length-1]||r.len;return r}
+
+/* percorsi lunghi a piedi/in bici: il Valhalla pubblico ha un limite di distanza, uso OSRM (routing.openstreetmap.de) */
+const OSRM_T=['dritto','', '', '', '', '', '', '', '', ''];
+function osrmText(s){const m=s.maneuver||{},t=m.type,md=m.modifier||'',n=s.name?(' su '+s.name):'';
+ const dirIt={'uturn':'Fai inversione a U','sharp right':'Svolta decisamente a destra','right':'Svolta a destra','slight right':'Svolta leggermente a destra','straight':'Continua dritto','slight left':'Svolta leggermente a sinistra','left':'Svolta a sinistra','sharp left':'Svolta decisamente a sinistra'};
+ if(t==='depart')return 'Parti'+(s.name?' su '+s.name:'');if(t==='arrive')return 'Sei arrivato a destinazione';
+ if(t==='roundabout'||t==='rotary')return 'Alla rotatoria prendi l’uscita '+(m.exit||'')+n;
+ return (dirIt[md]||'Continua')+n}
+const OSRM_TYPE={'uturn':12,'sharp right':11,'right':10,'slight right':9,'straight':8,'slight left':16,'left':15,'sharp left':14};
+function osrmParse(rt){let coords=[],mans=[];rt.legs.forEach((leg,li)=>{leg.steps.forEach(s=>{const g=s.geometry.coordinates;const begin=coords.length?coords.length-1:0;
+   const m=s.maneuver||{};let type=m.type==='depart'?1:m.type==='arrive'?4:(m.type==='roundabout'||m.type==='rotary')?26:(OSRM_TYPE[m.modifier]||8);
+   const tx=osrmText(s);mans.push({text:tx,pre:tx,post:'',succ:tx,type,len:s.distance||0,begin,street:s.name||''});coords=coords.length?coords.concat(g.slice(1)):g.slice()})});
+ const r={time:rt.duration,len:rt.distance,coords,mans};r.cum=cumul(coords);r.len=r.cum[r.cum.length-1]||r.len;return r}
+async function osrmRoutes(locs,mode){const prof={auto:'routed-car',pedestrian:'routed-foot',bicycle:'routed-bike'}[mode]||'routed-car';
+ const u='https://routing.openstreetmap.de/'+prof+'/route/v1/driving/'+locs.map(l=>l.lon.toFixed(6)+','+l.lat.toFixed(6)).join(';')+'?overview=false&steps=true&geometries=geojson&alternatives='+(locs.length===2?'true':'false');
+ const j=await api(u,{timeout:25000});if(!j.routes||!j.routes.length)throw new Error('nessun percorso');return j.routes.slice(0,3).map(osrmParse)}
 async function getRoutes(locs,mode,avoid,alt){const co={};if(mode==='auto')co.auto={use_tolls:avoid.tolls?0:.5,use_highways:avoid.highways?0:1};if(mode==='pedestrian')co.pedestrian={step_penalty:avoid.steps?400:30,use_hills:avoid.hills?0:.5};if(mode==='bicycle')co.bicycle={use_hills:avoid.hills?0:.25,avoid_bad_surfaces:.25};
  const body={locations:locs.map(l=>({lat:l.lat,lon:l.lon,type:'break'})),costing:mode,costing_options:co,directions_options:{language:'it-IT',units:'kilometers'}};if(locs.length===2&&alt!==0)body.alternates=2;
- let j;try{j=await api(VAL+'?json='+encodeURIComponent(JSON.stringify(body)),{timeout:18000})}catch(e){const m=e.body&&(e.body.error||'');const er=new Error(m||'errore');er.status=e.status;er.net=!e.status;throw er}
+ let j;try{j=await api(VAL+'?json='+encodeURIComponent(JSON.stringify(body)),{timeout:18000})}catch(e){if(e.status&&e.status<500||e.status===500){try{return await osrmRoutes(locs,mode)}catch(e2){}}const m=e.body&&(e.body.error||'');const er=new Error(m||'errore');er.status=e.status;er.net=!e.status;throw er}
  if(!j.trip)throw new Error('nessun percorso');const out=[parseTrip(j.trip)];(j.alternates||[]).slice(0,2).forEach(a=>{try{out.push(parseTrip(a.trip))}catch(e){}});return out}
 async function elevFor(r){if(r.elev)return r.elev;const n=Math.min(60,Math.max(14,Math.round(r.len/250)+14)),la=[],lo=[],tot=r.cum[r.cum.length-1];let k=0;for(let i=0;i<n;i++){const d=tot*i/(n-1);while(k<r.cum.length-2&&r.cum[k+1]<d)k++;const a=r.coords[k],b=r.coords[k+1],sl=r.cum[k+1]-r.cum[k]||1,t=Math.min(1,Math.max(0,(d-r.cum[k])/sl));la.push((a[1]+(b[1]-a[1])*t).toFixed(5));lo.push((a[0]+(b[0]-a[0])*t).toFixed(5))}
  const j=await api('https://api.open-meteo.com/v1/elevation?latitude='+la.join(',')+'&longitude='+lo.join(','));const e=j.elevation||[];let up=0,dn=0,ref0=e[0];for(const v of e){if(v-ref0>2){up+=v-ref0;ref0=v}else if(ref0-v>2){dn+=ref0-v;ref0=v}}r.elev=e;r.up=up;r.dn=dn;return e}
@@ -1097,7 +1114,45 @@ function setupExtras(){
  addEventListener('resize',()=>{if(lmOn)lmPlace()});
  setInterval(()=>lkbPlace(),300)}
 
-init();
+/* condivisione: foglio di sistema (plugin Share), link Google Maps */
+async function shareLoc(p,addr){const url='https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lon;const text=p.name+(addr?' – '+addr:'');
+ try{const S=CAP&&CAP.Plugins&&CAP.Plugins.Share;
+  if(S&&S.share){await S.share({title:p.name,text,url,dialogTitle:'Condividi'});return}
+  if(navigator.share){await navigator.share({title:p.name,text,url});return}
+  await navigator.clipboard.writeText(text+'\n'+url);toast('Link copiato')}
+ catch(e){if(!/cancel|abort|dismiss/i.test(String((e&&e.message)||e)))toast('Condivisione non riuscita',String((e&&e.message)||e))}}
+/* tasto indietro di Android: chiude il livello più in alto, esce solo con doppia pressione dalla schermata iniziale */
+function uiBack(){
+ const md=$('#modal');if(md&&md.classList.contains('on')){md.classList.remove('on');return true}
+ const sv=$('#sv');if(sv&&sv.classList.contains('on')&&!sv.classList.contains('out')){const x=$('#svx');if(x){x.click();return true}}
+ if(lmOn){lmExit();return true}
+ if(view==='nav'){toast('Navigazione in corso','Premi «Fine» per terminarla');return true}
+ if(view==='dir'){closeDir();return true}
+ if(view==='place'){closePlace();return true}
+ if(view==='pick'||view==='search'){const qc=$('#qc'),q=$('#q');if(qc&&(view==='pick'||snap==='full'||(q&&(q.value||document.activeElement===q)))){if(q&&view==='search'){q.value=''}qc.click();return true}}
+ return false}
+function initBack(){const A=CAP&&CAP.Plugins&&CAP.Plugins.App;if(!A||!A.addListener)return;let t0=0;
+ A.addListener('backButton',()=>{let ok=false;try{ok=uiBack()}catch(e){}if(ok)return;const t=Date.now();if(t-t0<2200){try{A.exitApp()}catch(e){}}else{t0=t;toast('Premi ancora per uscire')}})}
+/* apertura di link geo: e Google Maps dentro Mappe */
+function parseMapUrl(u){u=String(u||'');let lat,lon,name='';const num='(-?\\d+(?:\\.\\d+)?)';
+ let m=u.match(new RegExp('^geo:'+num+','+num+'(?:[;?](.*))?$','i'));
+ if(m){lat=+m[1];lon=+m[2];const q=(m[3]||'').match(/(?:^|&)q=([^&]*)/);if(q){const d=decodeURIComponent(q[1].replace(/\+/g,' '));const c=d.match(new RegExp('^'+num+',\\s*'+num+'(?:\\((.*)\\))?$'));if(c){lat=+c[1];lon=+c[2];name=c[3]||''}else name=d}
+  if(lat===0&&lon===0){lat=lon=undefined}return{lat,lon,name}}
+ try{const url=new URL(u);const cr=new RegExp('^'+num+',\\s*'+num+'$');
+  for(const k of['q','query','destination','daddr','ll','center']){const v=url.searchParams.get(k);if(!v)continue;const c=v.match(cr);if(c){lat=+c[1];lon=+c[2];break}else if(!name&&k!=='ll'&&k!=='center')name=v}
+  if(lat==null){const at=url.pathname.match(new RegExp('@'+num+','+num))||u.match(new RegExp('!3d'+num+'!4d'+num));if(at){lat=+at[1];lon=+at[2]}}
+  const pl=url.pathname.match(/\/(?:place|search)\/([^/@]+)/);if(pl&&!name)name=decodeURIComponent(pl[1].replace(/\+/g,' '));
+  return{lat,lon,name}}catch(e){return null}}
+async function handleLink(u){if(!u)return;let url=u;
+ if(/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(u)&&NATIVE){try{const Hh=CAP.Plugins.CapacitorHttp;const r=await Hh.request({url:u,method:'GET',headers:{'User-Agent':'Mozilla/5.0'},connectTimeout:8000,readTimeout:8000});if(r&&r.url)url=r.url}catch(e){}}
+ const p=parseMapUrl(url);if(!p){toast('Link non riconosciuto');return}
+ if(p.lat!=null&&isFinite(p.lat)){map.flyTo({center:[p.lon,p.lat],zoom:16,duration:800});dropPin({lat:p.lat,lng:p.lon})}
+ else if(p.name){renderSearch({q:p.name});suggest(p.name);setSnap('full')}
+ else toast('Link non riconosciuto')}
+function initLinks(){const A=CAP&&CAP.Plugins&&CAP.Plugins.App;if(!A||!A.addListener)return;try{A.addListener('appUrlOpen',e=>handleLink(e&&e.url))}catch(e){}
+ try{A.getLaunchUrl().then(r=>{if(r&&r.url)setTimeout(()=>handleLink(r.url),1800)}).catch(()=>{})}catch(e){}}
+
+init();setTimeout(()=>{initBack();initLinks()},300);
 </script>
 </body>
 </html>
