@@ -31,6 +31,11 @@ jobs:
           mkdir -p www/lib
           cp node_modules/maplibre-gl/dist/maplibre-gl.js node_modules/maplibre-gl/dist/maplibre-gl.css www/lib/
 
+      - name: Font Inter in locale (UI, funziona offline)
+        run: |
+          mkdir -p www/fonts
+          cp node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2 node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2 www/fonts/ || echo "font Inter non trovato"
+
       - name: Crea progetto Android
         run: npx cap add android
 

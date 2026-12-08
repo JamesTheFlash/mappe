@@ -96,8 +96,13 @@ public class NavKitPlugin extends Plugin {
     private void push(Location l, boolean gps) {
         if (l == null) return;
         long now = System.currentTimeMillis();
-        if (gps) lastGps = now;
-        else if (now - lastGps < 6000) return; // con il GPS attivo ignoro la rete (salti di posizione)
+        if (gps) {
+            if (l.hasAccuracy() && l.getAccuracy() > 80) return; // fix GPS troppo impreciso
+            lastGps = now;
+        } else {
+            if (now - lastGps < 15000) return; // con il GPS attivo ignoro la rete (salti di posizione)
+            if (!l.hasAccuracy() || l.getAccuracy() > 100) return;
+        }
         JSObject o = new JSObject();
         o.put("lat", l.getLatitude());
         o.put("lon", l.getLongitude());

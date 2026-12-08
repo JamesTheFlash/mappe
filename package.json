@@ -1,6 +1,6 @@
 {
   "name": "mappe",
-  "version": "1.8.0",
+  "version": "1.9.1",
   "private": true,
   "description": "Mappe \u2013 app mobile",
   "dependencies": {
@@ -10,7 +10,8 @@
     "maplibre-gl": "4.7.1",
     "@capacitor/app": "^6.0.0",
     "@capacitor/share": "^6.0.0",
-    "@capacitor/clipboard": "^6.0.0"
+    "@capacitor/clipboard": "^6.0.0",
+    "@fontsource-variable/inter": "^5.1.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",

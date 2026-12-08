@@ -60,6 +60,20 @@ Modifica `www/index.html` e rilancia `bash push.sh`.
 - **GPS ogni secondo**: la posizione ora viene dal GPS nativo di Android (1 Hz) invece che dal plugin Geolocation; se non disponibile, torna al vecchio metodo.
 - **Isola dinamica Xiaomi**: layout nuovo (icona + titolo a sinistra, testo breve a destra), anello di avanzamento nell'isola piccola, icone disegnate (freccia, pedone, autobus, bandierina), conto alla rovescia per l'attesa del mezzo.
 
+## Novità v1.9.1
+- **Crash**: tolta la lettura nativa degli appunti (andava in errore con appunti vuoti).
+- **Istruzioni**: niente più «passerella» a voce e nel banner.
+- **Mappa**: dopo aver scelto un luogo non ti riporta più sulla tua posizione.
+- **Numeri civici**: se scrivi cifre, la ricerca interroga anche Nominatim e mette in cima i civici.
+- **GPS**: scartati fix imprecisi e rete quando c’è il GPS; filtro più stabile da fermo.
+
+## Novità v1.9
+- **Metro** con icona rossa «M» come in Mappe di Apple; **stazioni** (blu, treno) e **fermate bus** (verde) separate, più la categoria «Metro».
+- **Categorie** (Cibo, Bar, Benzina…) più robuste: Overpass e Photon in gara, timeout, ultimi risultati salvati, POI dalle mappe sul dispositivo (anche offline), pulsante Riprova.
+- **Offline**: ricerca testuale e categorie anche dalle tile scaricate; risposte di ricerca e dettagli luogo salvate in cache.
+- **Animazioni** sheet con curva iOS, righe che entrano a cascata, skeleton pulsante, spinner a raggi.
+- **Font** Inter (simile a SF) nell’interfaccia, incluso nell’app. I font originali Apple non sono ridistribuibili.
+
 ## Novità v1.8
 - **Stazioni e fermate separate**: nella schermata iniziale ci sono «Stazioni» (treni e metro, icona verde acqua) e «Fermate bus» (icona verde). Aggiunte anche le categorie Bar e Ospedale. Se Overpass non risponde, le categorie usano Photon come riserva.
 - **Orari**: aprendo una stazione o una fermata compare «Prossime partenze» (ora, linea, destinazione, binario/stallo, ritardo e tempo reale se disponibili) da Transitous. La copertura dipende dai dati caricati per la tua zona.
