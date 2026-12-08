@@ -91,14 +91,16 @@ public class NavKitPlugin extends Plugin {
     // ---- GPS nativo a 1 Hz (LocationManager), indipendente dal plugin Geolocation ----
     private LocationManager lm;
     private LocationListener ll;
-    private long lastGps = 0;
+    private long lastGps = 0, lastAny = 0;
 
     private void push(Location l, boolean gps) {
         if (l == null) return;
         long now = System.currentTimeMillis();
         if (gps) {
-            if (l.hasAccuracy() && l.getAccuracy() > 80) return; // fix GPS troppo impreciso
-            lastGps = now;
+            // offline (senza A-GPS) i primi fix sono imprecisi: li scarto solo se ne ho avuto uno buono da poco
+            if (l.hasAccuracy() && l.getAccuracy() > 80 && now - lastGps < 8000) return;
+            if (!l.hasAccuracy() || l.getAccuracy() <= 80) lastGps = now;
+            lastAny = now;
         } else {
             if (now - lastGps < 15000) return; // con il GPS attivo ignoro la rete (salti di posizione)
             if (!l.hasAccuracy() || l.getAccuracy() > 100) return;
@@ -111,6 +113,25 @@ public class NavKitPlugin extends Plugin {
         o.put("hdg", l.hasBearing() ? l.getBearing() : -1);
         o.put("gps", gps);
         notifyListeners("loc", o);
+    }
+
+    private long lastRearm = 0;
+    // riregistra i provider dopo un cambio di stato (es. modalità aereo, rete assente), al massimo ogni 3 s
+    private void rearm() {
+        long now = System.currentTimeMillis();
+        if (ll == null || now - lastRearm < 3000) return;
+        lastRearm = now;
+        final Context c = getContext();
+        getActivity().runOnUiThread(() -> {
+            try {
+                if (lm == null || ll == null) return;
+                lm.removeUpdates(ll);
+                if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER))
+                    lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, ll, Looper.getMainLooper());
+                if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER))
+                    lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 2000L, 0f, ll, Looper.getMainLooper());
+            } catch (Throwable ignored) { }
+        });
     }
 
     private void stopLocInner() {
@@ -131,8 +152,8 @@ public class NavKitPlugin extends Plugin {
                 ll = new LocationListener() {
                     @Override public void onLocationChanged(Location l) { push(l, LocationManager.GPS_PROVIDER.equals(l.getProvider())); }
                     @Override public void onStatusChanged(String p, int st, Bundle b) { }
-                    @Override public void onProviderEnabled(String p) { }
-                    @Override public void onProviderDisabled(String p) { }
+                    @Override public void onProviderEnabled(String p) { rearm(); }
+                    @Override public void onProviderDisabled(String p) { rearm(); }
                 };
                 if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
                     lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, ll, Looper.getMainLooper());

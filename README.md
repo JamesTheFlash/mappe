@@ -60,6 +60,14 @@ Modifica `www/index.html` e rilancia `bash push.sh`.
 - **GPS ogni secondo**: la posizione ora viene dal GPS nativo di Android (1 Hz) invece che dal plugin Geolocation; se non disponibile, torna al vecchio metodo.
 - **Isola dinamica Xiaomi**: layout nuovo (icona + titolo a sinistra, testo breve a destra), anello di avanzamento nell'isola piccola, icone disegnate (freccia, pedone, autobus, bandierina), conto alla rovescia per l'attesa del mezzo.
 
+## Novità v1.9.7
+- **Ricentra in navigazione**: il pulsante posizione (e «Ricentra») riporta subito la camera sul pallino con direzione di marcia e zoom di navigazione, come in Mappe di Apple, e riattiva il «segui».
+- **GPS offline**: i primi fix imprecisi (senza A-GPS) non vengono più scartati se non ce ne sono di recenti; il GPS nativo si riaggancia da solo al cambio di rete/modalità aereo e quando l'app torna in primo piano (watchdog sempre attivo, non solo in navigazione).
+- **Vie e indirizzi**: niente più «Orari N/D» e nessuna ricerca di orari per strade, indirizzi, quartieri e città.
+- **Stile mappa Dark (Apple Maps)**: 6 font SF Pro con nome univoco (`SF-Pro-Display-Semibold/Bold`, `SF-Pro-Text-Medium/Semibold/SemiboldItalic/Bold`), halo #181C20 85 %, palette terra/parchi/acqua/edifici/strade come da specifica, badge A/SS verde #2E7D32 e blu #1565C0, testi POI per categoria. Aggiunte etichette di continenti e di fiumi/canali.
+- **Font**: i 6 file caricati sono ridotti a latino/greco/cirillico (≈200–260 KB l'uno) in `www/fonts/`; `native/make_glyphs.js` genera i glifi con gli stessi nomi.
+- **Ferrotramviaria**: la fonte Transitous dell'operatore risulta non raggiungibile; nelle schede di stazioni/fermate della Bari–Barletta compare il link agli orari ufficiali (www.ferrotramviaria.it).
+
 ## Novità v1.9.6
 - **Pan e tocchi mentre sei centrato**: mentre il dito è sulla mappa la camera non viene più spostata dal codice (jumpTo/easeTo azzeravano i gesti). Ora puoi trascinare, zoomare e toccare monti, parcheggi e altre icone anche con il pallino in movimento; in navigazione il tuo zoom viene mantenuto.
 - **Movimento fluido**: un solo ciclo a ogni fotogramma muove pallino e camera insieme, con predizione tra un fix GPS e il successivo (niente più scatti ogni secondo); zoom che si allarga con la velocità.

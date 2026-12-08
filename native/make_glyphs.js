@@ -1,7 +1,7 @@
 // Genera i glifi (PBF) dei font SF Pro per le etichette della mappa. Se fallisce, l'app resta con Noto Sans.
 const fs = require('fs'), path = require('path');
 const fontnik = require('fontnik');
-const F = { SFTextMedium: 'SF-Pro-Text-Medium', SFTextSemibold: 'SF-Pro-Text-Semibold', SFTextBold: 'SF-Pro-Text-Bold', SFDisplayBold: 'SF-Pro-Display-Bold' };
+const F = { 'SF-Pro-Display-Semibold': 'SF-Pro-Display-Semibold', 'SF-Pro-Display-Bold': 'SF-Pro-Display-Bold', 'SF-Pro-Text-Medium': 'SF-Pro-Text-Medium', 'SF-Pro-Text-Semibold': 'SF-Pro-Text-Semibold', 'SF-Pro-Text-SemiboldItalic': 'SF-Pro-Text-SemiboldItalic', 'SF-Pro-Text-Bold': 'SF-Pro-Text-Bold' };
 const range = (font, start, end) => new Promise((res, rej) => fontnik.range({ font, start, end }, (e, b) => e ? rej(e) : res(b)));
 (async () => {
   for (const [name, file] of Object.entries(F)) {
