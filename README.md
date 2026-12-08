@@ -60,6 +60,24 @@ Modifica `www/index.html` e rilancia `bash push.sh`.
 - **GPS ogni secondo**: la posizione ora viene dal GPS nativo di Android (1 Hz) invece che dal plugin Geolocation; se non disponibile, torna al vecchio metodo.
 - **Isola dinamica Xiaomi**: layout nuovo (icona + titolo a sinistra, testo breve a destra), anello di avanzamento nell'isola piccola, icone disegnate (freccia, pedone, autobus, bandierina), conto alla rovescia per l'attesa del mezzo.
 
+## Novità v1.9.5
+- **Metro**: la M è ridisegnata come in Mappe di Apple (M pesante bianca in quadrato rosso arrotondato), anche nei badge dei risultati.
+- **Marker Wikipedia = marker del luogo**: se il luogo selezionato ha una voce su Wikipedia (es. «Bari»), il pin diventa il marker Wikipedia (bandiera rettangolare per le città, foto tonda per gli altri) e si sposta sulla posizione di Wikipedia, non sul centroide in campagna. Non compare più un secondo marker con lo stesso nome. I risultati di ricerca duplicati della stessa città (centro e campagna) sono uniti.
+- **Civici da Street View**: ogni panorama di Google riporta l'indirizzo più vicino (es. «49 Via Friuli»). Per un civico l'app percorre la via (geometria OSM) chiedendo a Street View il numero scritto sui panorami lungo la via (metodo della secante, 3-8 richieste) finché trova quello cercato, poi sposta il marker lì. Le richieste sono JSONP, quindi funzionano anche nel browser. Street View parte dal panorama trovato guardando verso il numero. Se Google non risponde resta la stima da OpenStreetMap.
+
+## Novità v1.9.4
+- **Ricerca**: Nominatim sempre in parallelo a Photon, Photon senza bias di posizione, risultati ordinati per corrispondenza del nome (es. «Corato»). Le città si inquadrano per intero invece di zoomare sul punto.
+- **Civici**: formati «via X 5», «5 via X», «n. 12/a», con città; se il civico non è in OSM stima la posizione tra i civici vicini della stessa via.
+- **Metro**: M ridisegnata; il pulsante Metro compare solo se nella zona (25 km) ci sono stazioni della metropolitana.
+
+## Novità v1.9.3
+- Font SF Pro al posto di Inter, secondo la tua tabella.
+
+## Novità v1.9.2
+- **Metro**: l’elenco unisce i risultati online alle stazioni già presenti nelle mappe sul telefono; esclusi depositi e officine. La «M» ora è dritta.
+- **Numeri civici**: ricerca strutturata su Nominatim; se il civico non esiste nei dati, propone la posizione stimata sulla via.
+- **Font SF Pro** (forniti da te): etichette mappa (strade Medium, POI Semibold, quartieri Bold, città Display Bold) e interfaccia (titoli Display, testi Text). Font ridotti a latino/greco/cirillico.
+
 ## Novità v1.9.1
 - **Crash**: tolta la lettura nativa degli appunti (andava in errore con appunti vuoti).
 - **Istruzioni**: niente più «passerella» a voce e nel banner.
