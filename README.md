@@ -60,6 +60,15 @@ Modifica `www/index.html` e rilancia `bash push.sh`.
 - **GPS ogni secondo**: la posizione ora viene dal GPS nativo di Android (1 Hz) invece che dal plugin Geolocation; se non disponibile, torna al vecchio metodo.
 - **Isola dinamica Xiaomi**: layout nuovo (icona + titolo a sinistra, testo breve a destra), anello di avanzamento nell'isola piccola, icone disegnate (freccia, pedone, autobus, bandierina), conto alla rovescia per l'attesa del mezzo.
 
+## Novità v1.9.6
+- **Pan e tocchi mentre sei centrato**: mentre il dito è sulla mappa la camera non viene più spostata dal codice (jumpTo/easeTo azzeravano i gesti). Ora puoi trascinare, zoomare e toccare monti, parcheggi e altre icone anche con il pallino in movimento; in navigazione il tuo zoom viene mantenuto.
+- **Movimento fluido**: un solo ciclo a ogni fotogramma muove pallino e camera insieme, con predizione tra un fix GPS e il successivo (niente più scatti ogni secondo); zoom che si allarga con la velocità.
+- **Direzione del telefono**: in marcia la freccia usa la rotta GPS; da fermo la bussola con compensazione dell'inclinazione (telefono dritto sul supporto, piatto o inclinato) e filtro circolare.
+- **Font SF Pro sulla mappa** anche se la build non riesce a creare `/glyphs`: i glifi vengono generati sul telefono. Lo stato è scritto in Tipo di mappa.
+- **Colori** ricampionati dagli screenshot di Mappe di Apple (terra, parchi, mare, ghiacci, pianure/foreste/deserto alle scale ampie, testi POI pastello).
+- **Civici**: lettura del numero solo se attaccato al nome della via, campionamento parallelo lungo la via, interpolazione tra i panorami che racchiudono il civico, lato pari/dispari dalla stima OSM. Si usa solo se la posizione è una stima.
+- **Orari**: Tipo di mappa → «Orari: chiavi API» per inserire una chiave gratuita TomTom (senza carta, 2.500 richieste/giorno) o HERE; usate solo se OpenStreetMap non ha gli orari.
+
 ## Novità v1.9.5
 - **Metro**: la M è ridisegnata come in Mappe di Apple (M pesante bianca in quadrato rosso arrotondato), anche nei badge dei risultati.
 - **Marker Wikipedia = marker del luogo**: se il luogo selezionato ha una voce su Wikipedia (es. «Bari»), il pin diventa il marker Wikipedia (bandiera rettangolare per le città, foto tonda per gli altri) e si sposta sulla posizione di Wikipedia, non sul centroide in campagna. Non compare più un secondo marker con lo stesso nome. I risultati di ricerca duplicati della stessa città (centro e campagna) sono uniti.
