@@ -60,13 +60,11 @@ Modifica `www/index.html` e rilancia `bash push.sh`.
 - **GPS ogni secondo**: la posizione ora viene dal GPS nativo di Android (1 Hz) invece che dal plugin Geolocation; se non disponibile, torna al vecchio metodo.
 - **Isola dinamica Xiaomi**: layout nuovo (icona + titolo a sinistra, testo breve a destra), anello di avanzamento nell'isola piccola, icone disegnate (freccia, pedone, autobus, bandierina), conto alla rovescia per l'attesa del mezzo.
 
-## Novità v1.9.9 (ricerca veloce)
-Cause della lentezza: la lista compariva solo quando TUTTE le fonti avevano risposto (Overpass fino a 24 s, Nominatim in coda a 1 richiesta/s); le richieste obsolete non venivano annullate e restavano in coda; la ricerca del civico era in serie (Nominatim → Overpass → TomTom); c'era una terza chiamata Photon inutile; il reverse geocoding aspettava Nominatim e poi i civici.
-- Debounce 200 ms, `AbortController` per ogni ricerca: la precedente viene annullata (anche in coda Nominatim e sulle richieste native).
-- Fonti in parallelo con timeout propri (TomTom typeahead 3 s, Photon 3,5 s, Nominatim 3,5 s, civici 14 s) e lista ricomposta ad ogni risposta: i primi risultati compaiono in ~0,3 s.
-- Civici: TomTom, Overpass (area città) e Nominatim partono insieme; un civico reale compare appena una fonte lo trova. Mai stime: solo dati reali, altrimenti "Civico non presente nei dati".
-- Cache query (memoria + localStorage, 6 h) e cache civici (7 gg già presente).
-- Reverse geocoding: TomTom e Nominatim in gara, il civico non blocca la scheda oltre 3 s.
+## Novità v1.9.9
+- **Cono/direzione del pallino**: causa 1) la direzione dipendeva solo dagli eventi `deviceorientation` della WebView, spesso assenti o limitati, e il cono restava nascosto finché non ne arrivava uno; causa 2) il marker era in `rotationAlignment:'map'`, che toglie il bearing della mappa una seconda volta (cono sbagliato con mappa ruotata o in «segui»). Ora: bussola **nativa** (`NavKitPlugin.startOri`, sensore Android *rotation vector*, con riserva accelerometro+magnetometro) corretta per rotazione dello schermo e declinazione magnetica (nord geografico), spenta in secondo piano; il JS la insegue con un filtro circolare a tempo a 60 fps (nessuno scatto a 359°→0°); in marcia (>1,5 m/s) vale la rotta GPS, da fermo la bussola. Gli eventi web restano come riserva.
+- **Ricerca veloce**: ogni tasto annulla subito le richieste precedenti (`AbortController`); TomTom Search (autocompletamento) + Photon in parallelo con timeout di 3,2 s; la lista si aggiorna appena risponde ogni fonte; Nominatim solo come riserva (e non resta più in coda per ricerche vecchie); civico verificato in coda su OpenStreetMap senza bloccare la lista; geocodifica inversa con TomTom per prima (≈300 ms), civico in aggiornamento successivo.
+- **Ricerca offline**: cache persistente su IndexedDB (riserva localStorage) di ricerche e luoghi visti; offline risponde subito con i dati salvati e le mappe sul dispositivo, con la scritta «Offline · risultati salvati sul dispositivo», senza inventare nulla.
+- **Civici**: solo «Point Address» TomTom o tag OpenStreetMap; altrimenti «Civico non presente nei dati» (o «non verificabile» se la rete non permette di controllare).
 
 ## Novità v1.9.7
 - **Ricentra in navigazione**: il pulsante posizione (e «Ricentra») riporta subito la camera sul pallino con direzione di marcia e zoom di navigazione, come in Mappe di Apple, e riattiva il «segui».

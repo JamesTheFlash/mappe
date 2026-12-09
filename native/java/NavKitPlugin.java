@@ -4,7 +4,13 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.hardware.GeomagneticField;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.media.AudioManager;
+import android.view.Surface;
 import android.os.Build;
 import android.location.Location;
 import android.location.LocationListener;
@@ -105,6 +111,7 @@ public class NavKitPlugin extends Plugin {
             if (now - lastGps < 15000) return; // con il GPS attivo ignoro la rete (salti di posizione)
             if (!l.hasAccuracy() || l.getAccuracy() > 100) return;
         }
+        lastLat = l.getLatitude(); lastLon = l.getLongitude(); lastAlt = l.hasAltitude() ? l.getAltitude() : 0; haveLoc = true;
         JSObject o = new JSObject();
         o.put("lat", l.getLatitude());
         o.put("lon", l.getLongitude());
@@ -178,9 +185,148 @@ public class NavKitPlugin extends Plugin {
         call.resolve();
     }
 
+    // ---- Bussola nativa: vettore di rotazione Android -> direzione verso cui punta il telefono (nord geografico) ----
+    // Indipendente dagli eventi deviceorientation della WebView (spesso assenti o limitati): arriva al JS come evento "hdg".
+    private SensorManager sm;
+    private SensorEventListener sl;
+    private boolean oriWanted = false;
+    private final float[] rotM = new float[9];
+    private final float[] gravV = new float[3], magV = new float[3];
+    private boolean haveG = false, haveM = false, useRotVec = false;
+    private long lastHdgEmit = 0;
+    private float lastHdgSent = -999f;
+    private int sensorAcc = -1;
+    private double lastLat = 0, lastLon = 0, lastAlt = 0;
+    private boolean haveLoc = false;
+    private float decl = 0f;
+    private long declAt = 0;
+
+    private void refreshDecl() {
+        long now = System.currentTimeMillis();
+        if (now - declAt < 60000) return;
+        declAt = now;
+        try {
+            if (!haveLoc) {
+                LocationManager m = (LocationManager) getContext().getSystemService(Context.LOCATION_SERVICE);
+                Location l = null;
+                try { l = m.getLastKnownLocation(LocationManager.PASSIVE_PROVIDER); } catch (Throwable ignored) { }
+                if (l == null) try { l = m.getLastKnownLocation(LocationManager.GPS_PROVIDER); } catch (Throwable ignored) { }
+                if (l == null) try { l = m.getLastKnownLocation(LocationManager.NETWORK_PROVIDER); } catch (Throwable ignored) { }
+                if (l != null) { lastLat = l.getLatitude(); lastLon = l.getLongitude(); lastAlt = l.hasAltitude() ? l.getAltitude() : 0; haveLoc = true; }
+            }
+            if (haveLoc) decl = new GeomagneticField((float) lastLat, (float) lastLon, (float) lastAlt, now).getDeclination();
+        } catch (Throwable ignored) { }
+    }
+
+    @SuppressWarnings("deprecation")
+    private int displayRotation() {
+        try { return getActivity().getWindowManager().getDefaultDisplay().getRotation(); } catch (Throwable t) { return Surface.ROTATION_0; }
+    }
+
+    // Somma di due vettori orizzontali: dove punta il retro del telefono (in piedi, su un supporto) e dove punta
+    // il bordo "alto" dello schermo (telefono piatto o inclinato in mano). Ognuno pesa quanto e' orizzontale,
+    // quindi la direzione resta corretta a qualsiasi inclinazione e in qualsiasi rotazione dello schermo.
+    private void emitHeading() {
+        long now = System.currentTimeMillis();
+        if (now - lastHdgEmit < 33) return;
+        float[] R = rotM;
+        float ux, uy;
+        switch (displayRotation()) {
+            case Surface.ROTATION_90:  ux =  R[0]; uy =  R[3]; break;
+            case Surface.ROTATION_180: ux = -R[1]; uy = -R[4]; break;
+            case Surface.ROTATION_270: ux = -R[0]; uy = -R[3]; break;
+            default:                   ux =  R[1]; uy =  R[4]; break;
+        }
+        float ex = -R[2] + ux, ny = -R[5] + uy;
+        if (Math.hypot(ex, ny) < 0.15) return;
+        refreshDecl();
+        float h = (float) Math.toDegrees(Math.atan2(ex, ny)) + decl;
+        h = ((h % 360f) + 360f) % 360f;
+        float d = Math.abs(((h - lastHdgSent + 540f) % 360f) - 180f);
+        if (lastHdgSent > -900f && d < 0.4f && now - lastHdgEmit < 400) return;
+        lastHdgEmit = now;
+        lastHdgSent = h;
+        JSObject o = new JSObject();
+        o.put("h", h);
+        o.put("acc", sensorAcc);
+        notifyListeners("hdg", o);
+    }
+
+    private void regOri() {
+        unregOri();
+        try {
+            sm = (SensorManager) getContext().getSystemService(Context.SENSOR_SERVICE);
+            if (sm == null) return;
+            Sensor rv = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+            sl = new SensorEventListener() {
+                @Override public void onAccuracyChanged(Sensor s, int a) { sensorAcc = a; }
+                @Override public void onSensorChanged(SensorEvent e) {
+                    try {
+                        int t = e.sensor.getType();
+                        if (t == Sensor.TYPE_ROTATION_VECTOR) {
+                            SensorManager.getRotationMatrixFromVector(rotM, e.values);
+                            emitHeading();
+                        } else if (t == Sensor.TYPE_ACCELEROMETER) {
+                            for (int i = 0; i < 3; i++) gravV[i] = haveG ? gravV[i] + 0.15f * (e.values[i] - gravV[i]) : e.values[i];
+                            haveG = true;
+                            if (haveM && SensorManager.getRotationMatrix(rotM, null, gravV, magV)) emitHeading();
+                        } else if (t == Sensor.TYPE_MAGNETIC_FIELD) {
+                            for (int i = 0; i < 3; i++) magV[i] = haveM ? magV[i] + 0.15f * (e.values[i] - magV[i]) : e.values[i];
+                            haveM = true;
+                        }
+                    } catch (Throwable ignored) { }
+                }
+            };
+            if (rv != null) {
+                useRotVec = true;
+                sm.registerListener(sl, rv, SensorManager.SENSOR_DELAY_GAME);
+            } else {
+                useRotVec = false;
+                Sensor ac = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), mg = sm.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
+                if (ac == null || mg == null) { sl = null; return; }
+                haveG = false; haveM = false;
+                sm.registerListener(sl, ac, SensorManager.SENSOR_DELAY_GAME);
+                sm.registerListener(sl, mg, SensorManager.SENSOR_DELAY_GAME);
+            }
+        } catch (Throwable t) { sl = null; }
+    }
+
+    private void unregOri() {
+        try { if (sm != null && sl != null) sm.unregisterListener(sl); } catch (Throwable ignored) { }
+        sl = null;
+        lastHdgSent = -999f;
+    }
+
+    @PluginMethod
+    public void startOri(final PluginCall call) {
+        oriWanted = true;
+        getActivity().runOnUiThread(() -> {
+            regOri();
+            JSObject r = new JSObject();
+            r.put("ok", sl != null);
+            r.put("type", useRotVec ? "rotation_vector" : "accel_magnetic");
+            call.resolve(r);
+        });
+    }
+
+    @PluginMethod
+    public void stopOri(PluginCall call) {
+        oriWanted = false;
+        unregOri();
+        call.resolve();
+    }
+
+    // il sensore si spegne quando l'app va in secondo piano (batteria) e riparte da solo al ritorno
+    @Override
+    protected void handleOnPause() { unregOri(); }
+
+    @Override
+    protected void handleOnResume() { if (oriWanted) regOri(); }
+
     @Override
     protected void handleOnDestroy() {
         stopLocInner();
+        unregOri();
         try { if (tts != null) { tts.stop(); tts.shutdown(); } } catch (Throwable ignored) { }
     }
 }
