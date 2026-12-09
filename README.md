@@ -60,6 +60,14 @@ Modifica `www/index.html` e rilancia `bash push.sh`.
 - **GPS ogni secondo**: la posizione ora viene dal GPS nativo di Android (1 Hz) invece che dal plugin Geolocation; se non disponibile, torna al vecchio metodo.
 - **Isola dinamica Xiaomi**: layout nuovo (icona + titolo a sinistra, testo breve a destra), anello di avanzamento nell'isola piccola, icone disegnate (freccia, pedone, autobus, bandierina), conto alla rovescia per l'attesa del mezzo.
 
+## Novità v1.9.9 (ricerca veloce)
+Cause della lentezza: la lista compariva solo quando TUTTE le fonti avevano risposto (Overpass fino a 24 s, Nominatim in coda a 1 richiesta/s); le richieste obsolete non venivano annullate e restavano in coda; la ricerca del civico era in serie (Nominatim → Overpass → TomTom); c'era una terza chiamata Photon inutile; il reverse geocoding aspettava Nominatim e poi i civici.
+- Debounce 200 ms, `AbortController` per ogni ricerca: la precedente viene annullata (anche in coda Nominatim e sulle richieste native).
+- Fonti in parallelo con timeout propri (TomTom typeahead 3 s, Photon 3,5 s, Nominatim 3,5 s, civici 14 s) e lista ricomposta ad ogni risposta: i primi risultati compaiono in ~0,3 s.
+- Civici: TomTom, Overpass (area città) e Nominatim partono insieme; un civico reale compare appena una fonte lo trova. Mai stime: solo dati reali, altrimenti "Civico non presente nei dati".
+- Cache query (memoria + localStorage, 6 h) e cache civici (7 gg già presente).
+- Reverse geocoding: TomTom e Nominatim in gara, il civico non blocca la scheda oltre 3 s.
+
 ## Novità v1.9.7
 - **Ricentra in navigazione**: il pulsante posizione (e «Ricentra») riporta subito la camera sul pallino con direzione di marcia e zoom di navigazione, come in Mappe di Apple, e riattiva il «segui».
 - **GPS offline**: i primi fix imprecisi (senza A-GPS) non vengono più scartati se non ce ne sono di recenti; il GPS nativo si riaggancia da solo al cambio di rete/modalità aereo e quando l'app torna in primo piano (watchdog sempre attivo, non solo in navigazione).
