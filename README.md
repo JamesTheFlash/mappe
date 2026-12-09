@@ -66,6 +66,10 @@ Modifica `www/index.html` e rilancia `bash push.sh`.
 - **Ricerca offline**: cache persistente su IndexedDB (riserva localStorage) di ricerche e luoghi visti; offline risponde subito con i dati salvati e le mappe sul dispositivo, con la scritta «Offline · risultati salvati sul dispositivo», senza inventare nulla.
 - **Civici**: solo «Point Address» TomTom o tag OpenStreetMap; altrimenti «Civico non presente nei dati» (o «non verificabile» se la rete non permette di controllare).
 
+- **Font (Fase 6)**: i 6 `.otf` completi di `font.zip` sono in `fonts-full/` (fuori da `www`: non finiscono nell'APK, +38 MB inutili e avvio più lento); `www/fonts/` contiene i subset rigenerati da quelli completi con copertura più ampia (1528 caratteri: latino esteso, greco, cirillico, punteggiatura, valute, frecce, matematica; tutte le feature OpenType). `native/make_glyphs.js` genera i glifi della mappa dai file completi (più intervalli). Heavy e Regular restano quelli di prima (non sono in `font.zip`).
+- **Stile**: pin rossi per indirizzi/luoghi, primo risultato con pulsante «Indicazioni», nomi di mari/oceani in corsivo con spaziatura larga, continenti con tracking ampio.
+- **Trasporti (Fase 5)**: orari da Transitous con cache offline degli ultimi orari reali; `TR_EXTRA` è il punto dove collegare un feed ufficiale Ferrotramviaria quando ne esiste uno verificabile (oggi: nessuno, quindi link ufficiale e nessun orario inventato).
+
 ## Novità v1.9.7
 - **Ricentra in navigazione**: il pulsante posizione (e «Ricentra») riporta subito la camera sul pallino con direzione di marcia e zoom di navigazione, come in Mappe di Apple, e riattiva il «segui».
 - **GPS offline**: i primi fix imprecisi (senza A-GPS) non vengono più scartati se non ce ne sono di recenti; il GPS nativo si riaggancia da solo al cambio di rete/modalità aereo e quando l'app torna in primo piano (watchdog sempre attivo, non solo in navigazione).

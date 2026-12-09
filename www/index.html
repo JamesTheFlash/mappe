@@ -327,6 +327,8 @@ button:active{transform:scale(.96)}
 .sk i,.sk u{animation:shim 1.2s ease-in-out infinite}.sk:nth-child(2) i,.sk:nth-child(2) u{animation-delay:.15s}.sk:nth-child(3) i,.sk:nth-child(3) u{animation-delay:.3s}
 @keyframes aspin{to{transform:rotate(360deg)}}
 #sheet.swap::after{border:0!important;width:22px!important;height:22px!important;background:repeating-conic-gradient(rgba(255,255,255,.9) 0 10deg,transparent 10deg 30deg)!important;-webkit-mask:radial-gradient(circle,transparent 5.5px,#000 6px);mask:radial-gradient(circle,transparent 5.5px,#000 6px);animation:aspin .9s steps(12) infinite!important}
+.row.top{align-items:flex-start;padding-top:12px;padding-bottom:12px}.row.top .rn{font-weight:700}.row.top .ic{margin-top:2px}
+.dirb{display:block;width:100%;height:44px;margin-top:10px;border:0;border-radius:12px;background:rgba(120,120,128,.18);color:var(--blue);font:600 16px SFT,system-ui,sans-serif}
 .offb{padding:10px 14px 4px;color:var(--sub);font-size:13px;font-weight:600}
 #body.rep .card>.row{animation:none}
 .retry{margin-top:12px;border:0;border-radius:12px;background:#3b82f6;color:#fff;font-size:15px;font-weight:600;padding:10px 22px}
@@ -432,7 +434,7 @@ grave:'M12 3a5 5 0 0 0-5 5v13h10V8a5 5 0 0 0-5-5zm-1 4h2v2h2v2h-2v5h-2v-5H9V9h2V
 dot:'M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zm0 3.2a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6z'};
 GLYPH.place=GLYPH.pin;GLYPH.street=GLYPH.pin;
 const LCOL={museum:'#f2a0e6',cinema:'#f2a0e6',star:'#b9b6fb',worship:'#b9b6fb',food:'#f6b57e',cafe:'#f6b57e',bag:'#f3d27a',cap:'#d8b48f',pin:'#f3d27a',bed:'#c7b8fb',tree:'#9ee6a6',train:'#9db9f5',metro:'#f59a92',bus:'#8fe0a5',fuel:'#9cc4fa',cross:'#f8a0ae',gym:'#8ed0f2',parking:'#9cc4fa',grave:'#c5c9d2',dot:'#d4d9e2',place:'#d4d9e2',street:'#d4d9e2'};
-const GCOL={museum:'#E06694',cinema:'#E06694',star:'#E06694',worship:'#E06694',food:'#F59B42',cafe:'#F59B42',bag:'#F2C94C',cap:'#b88a63',pin:'#F2C94C',bed:'#64B5F6',tree:'#52C462',train:'#3b6fdc',metro:'#e0382d',bus:'#2e9e4f',fuel:'#3b82f6',cross:'#f0607a',gym:'#64B5F6',parking:'#3b82f6',grave:'#9a9aa2',dot:'#d3d6de',place:'#636366',street:'#636366'};
+const GCOL={museum:'#E06694',cinema:'#E06694',star:'#E06694',worship:'#E06694',food:'#F59B42',cafe:'#F59B42',bag:'#F2C94C',cap:'#b88a63',pin:'#F2C94C',bed:'#64B5F6',tree:'#52C462',train:'#3b6fdc',metro:'#e0382d',bus:'#2e9e4f',fuel:'#3b82f6',cross:'#f0607a',gym:'#64B5F6',parking:'#3b82f6',grave:'#9a9aa2',dot:'#d3d6de',place:'#E8453C',street:'#E8453C'};
 const GTXT={dot:'#E6E9EF',grave:'#B0BAC5',cap:'#dcab80'};Object.assign(GTXT,LCOL);
 /* testi POI per categoria (spec Apple Maps dark): parchi, cibo, negozi, cultura, servizi/trasporti */
 ['tree'].forEach(g=>GTXT[g]='#52C462');['food','cafe'].forEach(g=>GTXT[g]='#F59B42');['bag','pin'].forEach(g=>GTXT[g]='#F2C94C');['museum','cinema','star','worship'].forEach(g=>GTXT[g]='#E06694');['train','metro','bus','fuel','cross','gym','bed','parking'].forEach(g=>GTXT[g]='#64B5F6');
@@ -537,8 +539,8 @@ add({id:'pl-town',type:'symbol',source:SRC,'source-layer':'place',minzoom:7.5,ma
 add({id:'pl-city',type:'symbol',source:SRC,'source-layer':'place',minzoom:3,maxzoom:16,filter:pf(['city']),layout:tf(FB_CT,{'text-letter-spacing':-.01,'text-size':lin(3,16,9,18,12,20),'text-max-width':8,'symbol-sort-key':['coalesce',['get','rank'],99]}),paint:{'text-color':P.label,'text-halo-color':P.halo,'text-halo-width':1.8}});
 add({id:'pl-state',type:'symbol',source:SRC,'source-layer':'place',minzoom:4,maxzoom:9,filter:pf(['state','province']),layout:tf(FB_RG,{'text-transform':'uppercase','text-letter-spacing':.25,'text-size':lin(4,12,8,16),'text-max-width':8}),paint:{'text-color':P.state,'text-opacity':.8,'text-halo-color':P.halo,'text-halo-width':1.8}});
 add({id:'pl-country',type:'symbol',source:SRC,'source-layer':'place',minzoom:2,maxzoom:7,filter:pf(['country']),layout:tf(FB_RG,{'text-transform':'uppercase','text-letter-spacing':.25,'text-size':lin(2,12,6,16),'text-max-width':8}),paint:{'text-color':P.country,'text-opacity':.8,'text-halo-color':P.halo,'text-halo-width':1.8}});
- add({id:'pl-continent',type:'symbol',source:SRC,'source-layer':'place',minzoom:0,maxzoom:5,filter:pf(['continent']),layout:tf(FB_RG,{'text-transform':'uppercase','text-letter-spacing':.25,'text-size':lin(0,12,4,16),'text-max-width':8}),paint:{'text-color':P.country,'text-opacity':.8,'text-halo-color':P.halo,'text-halo-width':1.8}});
-add({id:'water-label',type:'symbol',source:SRC,'source-layer':'water_name',layout:tf(FB_I,{'text-size':lin(5,12,12,14),'text-letter-spacing':.02,'text-max-width':6}),paint:{'text-color':P.waterLabel,'text-halo-color':P.waterHalo,'text-halo-width':1.8}});
+ add({id:'pl-continent',type:'symbol',source:SRC,'source-layer':'place',minzoom:0,maxzoom:5,filter:pf(['continent']),layout:tf(FB_RG,{'text-transform':'uppercase','text-letter-spacing':.5,'text-size':lin(0,12,4,16),'text-max-width':8}),paint:{'text-color':P.country,'text-opacity':.8,'text-halo-color':P.halo,'text-halo-width':1.8}});
+add({id:'water-label',type:'symbol',source:SRC,'source-layer':'water_name',layout:tf(FB_I,{'text-size':['interpolate',['linear'],['zoom'],2,['match',['get','class'],['ocean','sea'],13,11],6,['match',['get','class'],['ocean','sea'],18,12],12,['match',['get','class'],['ocean','sea'],22,14]],'text-letter-spacing':['match',['get','class'],'ocean',.4,'sea',.3,.05],'text-max-width':6}),paint:{'text-color':P.waterLabel,'text-halo-color':P.waterHalo,'text-halo-width':1.8}});
  add({id:'waterway-label',type:'symbol',source:SRC,'source-layer':'waterway',minzoom:11,filter:['all',['has','name'],['in',['get','class'],['literal',['river','canal','stream']]]],layout:tf(FB_I,{'symbol-placement':'line','text-size':lin(11,12,16,14),'text-letter-spacing':.02,'symbol-spacing':300}),paint:{'text-color':P.waterLabel,'text-halo-color':P.waterHalo,'text-halo-width':1.8}});
  add({id:'park-label',type:'symbol',source:SRC,'source-layer':'park',minzoom:6.5,maxzoom:15.5,filter:['all',['has','name'],['in',['get','class'],['literal',['national_park','protected_area','nature_reserve']]]],layout:{'icon-image':'poi-tree','icon-size':lin(7,.8,13,1),'text-field':nm,'text-font':[FB_PO],'text-size':lin(7,11,13,14),'text-max-width':6.5,'text-anchor':'left','text-offset':[1,0],'text-optional':true,'icon-padding':3},paint:{'text-color':P.parkLabel,'text-halo-color':P.halo,'text-halo-width':1.8}});
  add({id:'peak',type:'symbol',source:SRC,'source-layer':'mountain_peak',minzoom:7,filter:['all',['has','name'],['in',['get','class'],['literal',['peak','volcano']]],['<=',['coalesce',['get','rank'],99],['step',Z,3,9,6,11,12,13,40,14,200]]],layout:{'icon-image':'peak-ic','icon-size':lin(7,.75,13,1),'text-field':['format',nm,{},['case',['has','ele'],['concat','\n',['to-string',['get','ele']],' m'],''],{'font-scale':.88}],'text-font':[FB_PO],'text-size':lin(7,11,13,14),'text-max-width':7,'text-anchor':'left','text-justify':'left','text-offset':[1.05,0],'text-optional':true,'icon-padding':3},paint:{'text-color':P.peak,'text-halo-color':P.halo,'text-halo-width':1.8}});
@@ -595,7 +597,7 @@ const DCOK=/photon\.komoot|overpass|maps\.mail\.ru|nominatim|wikipedia\.org|wiki
 async function dcPut(url,j){try{if(!DCOK.test(url)||!self.caches)return;const c=await caches.open('mappe-data');await c.put(url,new Response(JSON.stringify(j)));if(++dcN%40===0){const ks=await c.keys();ks.slice(0,Math.max(0,ks.length-500)).forEach(k=>c.delete(k))}}catch(e){}}
 async function dcGet(url){try{if(!DCOK.test(url)||!self.caches)return;const c=await caches.open('mappe-data');const r=await c.match(url);return r?await r.json():undefined}catch(e){}}
 async function geoJ(url,to){try{const j=await geoJraw(url,to);dcPut(url,j);return j}catch(e){const c=await dcGet(url);if(c!==undefined)return c;throw e}}
-const UA='Mappe/1.9.9 (app Android personale; it.mappe.app)';
+const UA='Mappe/1.9.10 (app Android personale; it.mappe.app)';
 const NOM_GAP=1100;let nomLast=0,nomQ=Promise.resolve();
 /* Nominatim: massimo 1 richiesta al secondo (policy d'uso), le altre restano in coda */
 function nomGate(){const p=nomQ.then(()=>new Promise(r=>setTimeout(r,Math.max(0,nomLast+NOM_GAP-Date.now())))).then(()=>{nomLast=Date.now()});nomQ=p.catch(()=>{});return p}
@@ -694,8 +696,8 @@ async function nearbyCat(c){let l=[];try{l=await withTO(netCat(c),16000)}catch(e
  const out=mergeLists(l,loc);if(!out.length)throw new Error('vuoto');catSave(c,out);return out}
 function hl(name,q){if(!q)return esc(name);const i=name.toLowerCase().indexOf(q.toLowerCase());if(i<0)return esc(name);return esc(name.slice(0,i))+'<b>'+esc(name.slice(i,i+q.length))+'</b>'+esc(name.slice(i+q.length))}
 function badges(p){if(p.g==='metro')return '<div class="bdg"><i style="background:#e0382d">'+ic(GLYPH.metro,18)+'</i></div>';if(p.g==='train')return '<div class="bdg"><i style="background:#3b6fdc">'+ic(GLYPH.train,13)+'</i></div>';if(p.g==='bus')return '<div class="bdg"><i style="background:#2e9e4f">'+ic(GLYPH.bus,13)+'</i></div>';return ''}
-function rowHTML(p,i,q){const sub=[p.civMiss==='chk'?'Verifico il civico…':p.civMiss==='off'?'Civico non verificabile offline':p.civMiss==='err'?'Civico non verificabile ora':p.civMiss?'Civico non presente nei dati':'',p.d!=null?fmtDist(p.d):'',p.g==='street'?(p.city||labelOf(p)):(p.val&&p.g!=='place'?labelOf(p)+(p.city?' · '+p.city:''):p.city||labelOf(p))].filter(Boolean).join(' · ');
- return '<div class="row" data-i="'+i+'">'+gIc(p.g)+'<div class="rt"><div class="rn">'+hl(p.name,q)+'</div><div class="rs">'+esc(sub)+'</div>'+badges(p)+'</div></div>'}
+function rowHTML(p,i,q,top){const sub=[p.civMiss==='chk'?'Verifico il civico…':p.civMiss==='off'?'Civico non verificabile offline':p.civMiss==='err'?'Civico non verificabile ora':p.civMiss?'Civico non presente nei dati':'',p.d!=null?fmtDist(p.d):'',p.g==='street'?(p.city||labelOf(p)):(p.val&&p.g!=='place'?labelOf(p)+(p.city?' · '+p.city:''):p.city||labelOf(p))].filter(Boolean).join(' · ');
+ return '<div class="row'+(top?' top':'')+'" data-i="'+i+'">'+gIc(p.g)+'<div class="rt"><div class="rn">'+hl(p.name,q)+'</div><div class="rs">'+esc(sub)+'</div>'+badges(p)+(top?'<button class="dirb" data-d="'+i+'">Indicazioni</button>':'')+'</div></div>'}
 function actionRows(q){const Q=q.charAt(0).toUpperCase()+q.slice(1);return '<div class="row" data-act="near"><div class="ic" style="background:#3b82f6">'+ic(GLYPH.pin,22)+'</div><div class="rt"><div class="rn"><b>'+esc(Q)+'</b></div><div class="rs">Cerca nei dintorni</div></div></div>'+
  '<div class="row" data-act="area"><div class="ic" style="background:#636366">'+ic(IC.search,22)+'</div><div class="rt"><div class="rn"><b>'+esc(Q)+'</b></div><div class="rs">Vicino all’area nella mappa</div></div></div>'}
 function skeleton(){return '<div class="sk"><i></i><u></u></div><div class="sk"><i></i><u></u></div><div class="sk"><i></i><u></u></div>'}
@@ -704,7 +706,7 @@ function setResMarkers(list){const s=map&&map.getSource('res');if(!s)return;s.se
 function showList(list,q,title,o){o=o||{};setResMarkers(list);if(!list.length){bodyEl.innerHTML='<div class="card"><div class="empty">Nessun risultato per “'+esc(q)+'” in quest’area.</div></div>';return}
  bodyEl.innerHTML='<div class="sec" style="margin-top:12px">'+esc(title)+'</div><div class="card">'+list.map((p,i)=>rowHTML(p,i,q)).join('')+'</div>';bindRows(list,q);
  if(o.nofit)return;userMoved=true;firstFix=false;if(locState>0)setLoc(0);const b=new maplibregl.LngLatBounds();list.slice(0,25).forEach(p=>b.extend([p.lon,p.lat]));if(me)b.extend([me.lon,me.lat]);map.fitBounds(b,{padding:{top:110,bottom:Math.min(snapsFor(view).mid,app.clientHeight*.5)+30,left:40,right:40},maxZoom:17,duration:700});if(snap==='full')setSnap('mid')}
-function bindRows(list,q){$$('.row[data-i]',bodyEl).forEach(r=>r.onclick=()=>choose(list[+r.dataset.i]))}
+function bindRows(list,q){$$('.row[data-i]',bodyEl).forEach(r=>r.onclick=()=>choose(list[+r.dataset.i]));$$('.dirb',bodyEl).forEach(b=>b.onclick=e=>{e.stopPropagation();const p=list[+b.dataset.d];if(p){try{plAdd([p])}catch(_){}openDirections(p)}})}
 async function nearbyText(q,mode){if(!q)return;bodyEl.innerHTML='<div class="card">'+skeleton()+'</div>';document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
  try{let bb;if(mode==='area'){const b=map.getBounds();bb=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()]}else bb=bboxAround(ref(),12);
   const l=withDist(await photon(q,{bbox:bb,limit:30})).sort((a,b)=>a.d-b.d);showList(l,q,mode==='area'?'Nell’area della mappa':'Nei dintorni')}catch(e){bodyEl.innerHTML='<div class="card"><div class="empty">Impossibile cercare adesso.<br>Controlla la connessione.</div></div>';netError()}}
@@ -840,7 +842,7 @@ function mergeAll(S){const q=S.q,civ=S.civ,seen=[],all=[];
 function paintSearch(S,final){if(S.gen!==SR.gen)return;if(!final&&bodyEl.scrollTop>40)return;
  const res=S.res=mergeAll(S);
  if(!res.length&&S.busy&&!final&&bodyEl.querySelector('.row[data-i]'))return;
- let h='<div class="card">'+actionRows(S.q)+(S.offline?'<div class="offb">Offline · risultati salvati sul dispositivo</div>':'')+res.map((p,i)=>rowHTML(p,i,S.q)).join('');
+ let h='<div class="card">'+actionRows(S.q)+(S.offline?'<div class="offb">Offline · risultati salvati sul dispositivo</div>':'')+res.map((p,i)=>rowHTML(p,i,S.q,i===0)).join('');
  if(!res.length)h+=(S.busy&&!final)?skeleton():'<div class="empty">'+(S.offline?'Nessun risultato salvato per “'+esc(S.q)+'”.<br>Riprova quando sei online.':'Nessun luogo trovato.')+'</div>';
  bodyEl.classList.toggle('rep',S.painted>0);S.painted++;
  bodyEl.innerHTML=h+'</div>';wireActs(S.q);bindRows(res,S.q)}
@@ -1129,7 +1131,7 @@ function renderPlace(p){if(p.custom)return renderPin(p);const t=p.tags||{};
  const pays=[];if(t['payment:credit_cards']==='yes'||t['payment:debit_cards']==='yes'||t['payment:cards']==='yes')pays.push('<i>'+ic(IC.card,20)+'</i>');if(t['payment:contactless']==='yes')pays.push('<i>'+ic(IC.wave,20)+'</i>');if(t['payment:cash']==='yes')pays.push('<i>'+ic(IC.cash,20)+'</i>');
  const rating=t.rating||t['stars'];const cols=[];
  if(hours)cols.push('<div><h6>Orari</h6><div class="v '+(open===true?'ok':open===false?'no':'')+'">'+(open===true?'Aperto':open===false?'Chiuso':'Vedi sotto')+'</div>'+(hs?'<div class="hs">'+esc(hs)+'</div>':'')+'</div>');
- else if(hmode==='expected')cols.push('<div><h6>Orari</h6><div class="v na">Non disponibili</div>'+(p._hn?'<div class="hs">'+esc(p._hn)+'</div>':'')+'</div>');
+
  if(rating&&!isNaN(parseFloat(rating)))cols.push('<div><h6>Valutazione</h6><div class="v star">★ '+String(rating).replace('.',',')+'</div></div>');if(pays.length)cols.push('<div><h6>Accetta</h6><div class="pays">'+pays.join('')+'</div></div>');
  const dsub=p.district?' · <s>'+esc(p.district)+'</s>':(p.city?' · <s>'+esc(p.city)+'</s>':'');
  const addr=addrOf(p,t);
@@ -1181,9 +1183,9 @@ function featPlace(f,ll){const pr=f.properties||{},lid=f.layer.id,L=f.layer['sou
  const ele=pr.ele!=null&&pr.ele!==''?pr.ele:null;
  return{id:'v'+(f.id||(lid+':'+c[1].toFixed(5)+','+c[0].toFixed(5))),name:nmv||k.def,lat:c[1],lon:c[0],key:k.key,val:k.val,g:k.g,district:'',city:'',gen:{kind:k.val,named:!!nmv,ele,z:k.z}}}
 function featureAt(e){const pt=e.point,ex=ids=>ids.filter(i=>map.getLayer(i));
- const sym=map.queryRenderedFeatures([[pt.x-17,pt.y-17],[pt.x+17,pt.y+17]],{layers:ex(FT_SYM)});
+ const sym=map.queryRenderedFeatures([[pt.x-22,pt.y-22],[pt.x+22,pt.y+22]],{layers:ex(FT_SYM)});
  let best=null,bd=1e9;
- sym.forEach(f=>{let d=30;if(f.geometry&&f.geometry.type==='Point'){const sp=map.project(f.geometry.coordinates);d=Math.hypot(sp.x-pt.x,sp.y-pt.y)}if(f.layer.id==='res')d-=8;if(d<bd){bd=d;best=f}});
+ sym.forEach(f=>{let d=40;if(f.geometry&&f.geometry.type==='Point'){const sp=map.project(f.geometry.coordinates);d=Math.hypot(sp.x-pt.x,sp.y-pt.y)}if(f.layer.id==='res')d-=8;if(d<bd){bd=d;best=f}});
  if(best){const p=featPlace(best,e.lngLat);if(p)return p}
  for(const lid of ['park','landuse','landcover','landcover-lo']){if(!map.getLayer(lid))continue;
   for(const f of map.queryRenderedFeatures(pt,{layers:[lid]})){const p=featPlace(f,e.lngLat);if(p)return p}}
@@ -1385,14 +1387,19 @@ async function trStopId(p){if(p._stopId)return p._stopId;
  try{id=pick(await trGet(TR_BASE+'v1/reverse-geocode?place='+p.lat.toFixed(6)+','+p.lon.toFixed(6)+'&type=STOP'))}catch(e){}
  if(!id)try{id=pick(await trGet(TR_BASE+'v1/geocode?text='+encodeURIComponent(p.name)+'&type=STOP&place='+p.lat.toFixed(5)+','+p.lon.toFixed(5)))}catch(e){}
  if(id)p._stopId=id;return id}
-async function trDepartures(p){const id=await trStopId(p);if(!id)return{none:true};
+/* Punto di innesto per feed ufficiali verificati (GTFS/JSON) di singoli gestori, es. Ferrotramviaria: ogni adattatore riceve il luogo e restituisce {list:[...]} nello stesso formato di Transitous, oppure null.
+   Vuoto di proposito: finora nessun feed Ferrotramviaria con orari per fermata è verificabile (Transitous lo dà 404, il CSV regionale 2025 contiene solo origine/destinazione), e gli orari non si inventano. */
+const TR_EXTRA=[];
+const depKey=p=>'dep|'+p.lat.toFixed(4)+','+p.lon.toFixed(4);
+async function trDepartures(p){for(const ad of TR_EXTRA){try{const x=await ad(p);if(x&&x.list&&x.list.length){KV.set(depKey(p),{t:Date.now(),list:x.list});return x}}catch(e){}}
+ const id=await trStopId(p);if(!id)return{none:true};
  let j=null,err=null;for(const v of['v5','v4','v1']){try{j=await trGet(TR_BASE+v+'/stoptimes?stopId='+encodeURIComponent(id)+'&n=40&radius=150&time='+encodeURIComponent(new Date().toISOString()));break}catch(e){err=e;if(!(e.status===404||e.status===410||e.status===400))break}}
  if(!j)throw err||new Error('stoptimes');
  const now=Date.now();
  let L=(j.stopTimes||[]).map(x=>{const pl=x.place||{};const dep=trTime(pl.departure||pl.arrival),sch=trTime(pl.scheduledDeparture||pl.scheduledArrival);const k=TRK(x.mode);
   return{k,dep,sch,delay:isFinite(sch)&&isFinite(dep)?Math.round((dep-sch)/60000):0,rt:!!x.realTime,canc:!!(x.cancelled||x.tripCancelled),line:x.displayName||x.routeShortName||'',head:x.headsign||(x.tripTo&&x.tripTo.name)||'',color:trHex(x.routeColor,TRCOL[k]),tcolor:trHex(x.routeTextColor,'#ffffff'),track:pl.track||pl.scheduledTrack||'',agency:x.agencyName||''}}).filter(x=>isFinite(x.dep)&&x.dep>=now-60000);
  const f=p.g==='bus'?L.filter(x=>x.k==='bus'):(p.g==='train'||p.g==='metro')?L.filter(x=>x.k!=='bus'):L;if(f.length)L=f;
- L.sort((a,b)=>a.dep-b.dep);return{list:L}}
+ L.sort((a,b)=>a.dep-b.dep);if(L.length)KV.set(depKey(p),{t:Date.now(),list:L});return{list:L}}
 function depRow(x){const T=t=>fmtTime(new Date(t));const mins=Math.round((x.dep-Date.now())/60000);const when=x.canc?'<b style="color:#ff453a">Soppresso</b>':(mins<=0?'<b>ora</b>':mins<60?'tra <b>'+mins+' min</b>':'');
  const day=new Date(x.dep).toDateString()!==new Date().toDateString()?new Date(x.dep).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})+' · ':'';
  return '<div class="tleg"><div class="tg">'+T(x.dep)+(x.delay>=1&&!x.canc?'<small style="color:#ff453a">+'+x.delay+' min</small>':x.rt&&!x.canc?'<small style="color:#30d158">in orario</small>':'')+'</div><div class="tb"><span class="tl"><i style="background:'+x.color+';color:'+x.tcolor+'">'+ic(GLYPH[trG(x.k)],14)+esc(x.line||TRS[x.k])+'</i></span> <b>'+esc(x.head||'')+'</b><small>'+day+when+(x.track?(when||day?' · ':'')+(x.k==='bus'?'stallo ':'binario ')+esc(x.track):'')+(x.agency?' · '+esc(x.agency):'')+'</small></div></div>'}
@@ -1402,10 +1409,13 @@ const isFerroZone=p=>p.lat>40.95&&p.lat<41.45&&p.lon>16.05&&p.lon<16.95&&(p.g===
 const ftRow=p=>isFerroZone(p)?'<a class="krow" target="_blank" rel="noopener" href="'+FT_URL+'" style="text-decoration:none"><span class="b">Orari ufficiali Ferrotramviaria</span></a>':'';
 async function renderDeps(p){const el=$('#deps');if(!el||!isTransitPlace(p))return;
  el.innerHTML='<div class="sec" style="margin-top:16px">Prossime partenze</div><div class="card" style="padding:4px 14px">'+skeleton()+'</div>';
- let r;try{r=await trDepartures(p)}catch(e){if(placeSel!==p||!$('#deps'))return;$('#deps').innerHTML='<div class="sec" style="margin-top:16px">Prossime partenze</div><div class="card"><div class="krow" style="color:var(--sub)">Orari non raggiungibili ora.</div><div class="krow" id="depRetry"><span class="b">Riprova</span></div>'+ftRow(p)+'</div>';$('#depRetry').onclick=()=>{p._stopId=null;renderDeps(p)};return}
+ let r;try{r=await trDepartures(p)}catch(e){if(placeSel!==p||!$('#deps'))return;
+  /* senza rete: ultimi orari reali salvati (solo corse ancora future, senza tempo reale) */
+  const c=await KV.get(depKey(p)).catch(()=>null);const fut=c&&c.list?c.list.filter(x=>x.dep>=Date.now()):[];
+  if(fut.length){if(placeSel!==p||!$('#deps'))return;r={list:fut.map(x=>Object.assign({},x,{rt:false,delay:0})),saved:c.t}}else{$('#deps').innerHTML='<div class="sec" style="margin-top:16px">Prossime partenze</div><div class="card"><div class="krow" style="color:var(--sub)">Orari non raggiungibili ora.</div><div class="krow" id="depRetry"><span class="b">Riprova</span></div>'+ftRow(p)+'</div>';$('#depRetry').onclick=()=>{p._stopId=null;renderDeps(p)};return}}
  if(placeSel!==p||!$('#deps'))return;const box=$('#deps');
  if(r.none||!r.list.length){box.innerHTML='<div class="sec" style="margin-top:16px">Prossime partenze</div><div class="card"><div class="krow" style="color:var(--sub)">Nessun orario disponibile per questa '+(p.g==='bus'?'fermata':'stazione')+'. Non tutte le zone sono coperte dai dati.</div>'+ftRow(p)+'</div>';return}
- let n=8;const draw=()=>{box.innerHTML='<div class="between" style="margin-top:16px"><div class="sec" style="margin:0 4px">Prossime partenze</div><button class="chip" id="depRef">Aggiorna</button></div><div class="card" style="padding:0 14px">'+r.list.slice(0,n).map(depRow).join('')+(r.list.length>n?'<div class="krow" id="depMore"><span class="b">Mostra altre partenze</span></div>':'')+'</div>';
+ let n=8;const draw=()=>{box.innerHTML='<div class="between" style="margin-top:16px"><div class="sec" style="margin:0 4px">Prossime partenze</div><button class="chip" id="depRef">Aggiorna</button></div>'+(r.saved?'<div class="offb" style="padding:6px 4px">Offline · orari programmati salvati alle '+fmtTime(new Date(r.saved))+', senza tempo reale</div>':'')+'<div class="card" style="padding:0 14px">'+r.list.slice(0,n).map(depRow).join('')+(r.list.length>n?'<div class="krow" id="depMore"><span class="b">Mostra altre partenze</span></div>':'')+'</div>';
   $('#depRef').onclick=()=>renderDeps(p);const m=$('#depMore');if(m)m.onclick=()=>{n=Math.min(40,n+12);draw()}};draw()}
 
 /* ============ indicazioni ============ */
@@ -1871,9 +1881,18 @@ async function init(){
  map.on('pitch',()=>{$('#compass').classList.toggle('on',Math.abs(map.getBearing())>1||map.getPitch()>1);$('#btn3d').classList.toggle('on',map.getPitch()>5)});
  map.on('zoom',()=>document.body.classList.toggle('hi',map.getZoom()>=15));
  map.on('moveend',()=>{if(!me)store.set('last',{c:[map.getCenter().lng,map.getCenter().lat],z:map.getZoom()})});
- map.on('click',e=>{if(lmOn){map.easeTo({center:e.lngLat,duration:350});return}if(view==='nav'||Date.now()-lpT<900)return;
-  if(view==='dir'&&dir&&dir.routes.length){const f=map.queryRenderedFeatures(e.point,{layers:['rt-hit']});if(f.length){selectRoute(f[0].properties.i);return}}
-  if(view!=='dir'){const p=featureAt(e);if(p){if(pickCb)return;openPlace(p)}}});
+ let lastTap=0;
+ const onTap=e=>{if(Date.now()-lastTap<400)return;lastTap=Date.now();
+  if(lmOn){map.easeTo({center:e.lngLat,duration:350});return}if(view==='nav'||Date.now()-lpT<900)return;
+  try{if(view==='dir'&&dir&&dir.routes.length){const f=map.queryRenderedFeatures(e.point,{layers:['rt-hit']});if(f.length){selectRoute(f[0].properties.i);return}}
+  if(view!=='dir'){const p=featureAt(e);if(p){if(pickCb)return;openPlace(p)}}}catch(err){console.warn('tap',err)}};
+ map.on('click',onTap);
+ /* fallback: alcuni WebView non emettono 'click' dopo touch breve */
+ (function(){const c=map.getCanvasContainer?map.getCanvasContainer():map.getCanvas();let sx=0,sy=0,st=0;
+  c.addEventListener('touchstart',ev=>{if(ev.touches.length===1){sx=ev.touches[0].clientX;sy=ev.touches[0].clientY;st=Date.now()}else st=0},{passive:true});
+  c.addEventListener('touchend',ev=>{const t=ev.changedTouches[0];if(!st||!t||Date.now()-st>450||Math.hypot(t.clientX-sx,t.clientY-sy)>10)return;
+   const r=map.getCanvas().getBoundingClientRect(),pt={x:t.clientX-r.left,y:t.clientY-r.top};
+   setTimeout(()=>{if(Date.now()-lastTap<400)return;onTap({point:pt,lngLat:map.unproject([pt.x,pt.y])})},120)},{passive:true})})();
  layout();renderSearch();setSnap('mid',false);startGps();setupExtras();
  if(navigator.serviceWorker===undefined){/* PWA: manifest inline; nessun service worker (richiederebbe un file separato) */}
  const l=document.createElement('style');document.head.appendChild(l);
