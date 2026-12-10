@@ -134,3 +134,6 @@ Modifica `www/index.html` e rilancia `bash push.sh`.
 
 ## Novità v1.9.15
 - **Font delle etichette**: corretto il generatore di glifi SF Pro sul telefono (usato quando la build non crea `/glyphs`): il carattere spazio faceva scartare tutto il blocco e le etichette non comparivano.
+
+## Licenze icone (fase 2)
+I glifi dei POI (forchetta, cocktail, cornetto, carrello, videocamera, borsa, cappello accademico, albero, pompa, chiesa, istituzione) sono tratti da **Material Design Icons** di Google, licenza Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0). I percorsi SVG sono incorporati in `www/index.html`; nessuna dipendenza aggiunta.
