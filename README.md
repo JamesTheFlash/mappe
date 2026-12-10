@@ -126,3 +126,8 @@ Modifica `www/index.html` e rilancia `bash push.sh`.
 - **Stazioni e fermate separate**: nella schermata iniziale ci sono «Stazioni» (treni e metro, icona verde acqua) e «Fermate bus» (icona verde). Aggiunte anche le categorie Bar e Ospedale. Se Overpass non risponde, le categorie usano Photon come riserva.
 - **Orari**: aprendo una stazione o una fermata compare «Prossime partenze» (ora, linea, destinazione, binario/stallo, ritardo e tempo reale se disponibili) da Transitous. La copertura dipende dai dati caricati per la tua zona.
 - **Aggiornamento dall'app**: Mappa → tipo di mappa → «Controlla aggiornamenti» (e controllo automatico ogni 6 ore). Scarica l'APK dall'ultima release e apre l'installazione sopra la versione attuale. La prima volta Android chiede di consentire «Installa app sconosciute» per Mappe. Richiede una nuova build con il workflow aggiornato (scrive `www/build.json` e il numero di build nella release).
+
+## v1.9.12
+- Civico: la ricerca legge tutti i civici OSM della via; se quello cercato non esiste mostra «Civico non presente nei dati (nei dati: ...)» con i numeri reali più vicini. Via trovata anche quando TomTom risponde solo con intervalli.
+- Ferrotramviaria: orari programmati dal dataset aperto dati-trasporti (Punto di Accesso Nazionale), senza tempo reale; se non raggiungibile resta il link ufficiale.
+- Font: ultimi font:system-ui sostituiti con SF Pro.

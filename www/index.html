@@ -30,7 +30,7 @@ body.hi .maplibregl-ctrl-scale{opacity:1}
 @media (prefers-color-scheme:light){#ctl button,#compass{color:#1c1c1e}}
 #compass{position:absolute;right:12px;top:calc(var(--sat) + 154px);width:46px;height:46px;border-radius:23px;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:none;place-items:center;color:#fff;z-index:10}
 #compass.on{display:grid}
-#btn3d{font:700 15px/1 system-ui,-apple-system,sans-serif;letter-spacing:.2px}
+#btn3d{font:700 15px/1 SFT,system-ui,sans-serif;letter-spacing:.2px}
 #btn3d.on{color:#4c9aff}
 .mk>div{transform-origin:50% 100%;animation:ppop .38s cubic-bezier(.2,.9,.3,1.25) both}
 .mk>div.out{animation:pout .18s ease-in both}
@@ -38,7 +38,7 @@ body.hi .maplibregl-ctrl-scale{opacity:1}
 @keyframes pout{to{transform:translateY(8px) scale(.4);opacity:0}}
 .rpin{width:60px;height:72px;position:relative}
 .rpin svg{display:block;filter:drop-shadow(0 4px 5px rgba(0,0,0,.45))}
-.rpin span{position:absolute;top:76px;left:50%;transform:translateX(-50%);width:120px;text-align:center;font:600 13px/1.15 system-ui,-apple-system,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 7px rgba(0,0,0,.75);pointer-events:none}
+.rpin span{position:absolute;top:76px;left:50%;transform:translateX(-50%);width:120px;text-align:center;font:600 13px/1.15 SFT,system-ui,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 7px rgba(0,0,0,.75);pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes bfade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes hfade{from{opacity:0}to{opacity:1}}
@@ -105,7 +105,7 @@ body.hi .maplibregl-ctrl-scale{opacity:1}
 .rn b{font-weight:700}
 .rs{font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .bdg{display:flex;gap:6px;margin-top:5px}
-.bdg i{height:20px;min-width:20px;padding:0 4px;border-radius:5px;display:grid;place-items:center;font:700 12px/1 system-ui;font-style:normal;color:#fff}
+.bdg i{height:20px;min-width:20px;padding:0 4px;border-radius:5px;display:grid;place-items:center;font:700 12px/1 SFT,system-ui;font-style:normal;color:#fff}
 .sec{font-size:20px;font-weight:700;margin:20px 4px 0}
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
 .cat{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;padding:6px 0}
@@ -260,7 +260,7 @@ body.lm #sheet,body.lm #ctl,body.lm #compass,body.lm #lkb,body.lm #lk,body.lm #r
 .pin.ph{width:52px;height:60px}
 .pin.ph .fpi{width:52px;height:52px;border-radius:50%;border:3px solid #e9e9ee;background:#555 center/cover no-repeat;box-sizing:border-box;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .pin.ph::after{left:22px;top:50px}
-.lmw span{position:absolute;top:50px;left:50%;transform:translateX(-50%);width:104px;text-align:center;font:700 11.5px/1.1 system-ui,-apple-system,sans-serif;letter-spacing:.3px;text-transform:uppercase;color:#fff;text-shadow:0 0 3px #000,0 0 6px rgba(0,0,0,.7);pointer-events:none}
+.lmw span{position:absolute;top:50px;left:50%;transform:translateX(-50%);width:104px;text-align:center;font:700 11.5px/1.1 SFT,system-ui,sans-serif;letter-spacing:.3px;text-transform:uppercase;color:#fff;text-shadow:0 0 3px #000,0 0 6px rgba(0,0,0,.7);pointer-events:none}
 .offopen,.offbtn{margin-top:16px;width:100%;height:52px;border-radius:14px;background:#3a3a3c;color:#3b82f6;font-size:17px;font-weight:600}
 .offbtn{background:#3b82f6;color:#fff}
 .offnote{margin-top:12px;font-size:14px;line-height:1.35;color:#98989d}
@@ -597,7 +597,7 @@ const DCOK=/photon\.komoot|overpass|maps\.mail\.ru|nominatim|wikipedia\.org|wiki
 async function dcPut(url,j){try{if(!DCOK.test(url)||!self.caches)return;const c=await caches.open('mappe-data');await c.put(url,new Response(JSON.stringify(j)));if(++dcN%40===0){const ks=await c.keys();ks.slice(0,Math.max(0,ks.length-500)).forEach(k=>c.delete(k))}}catch(e){}}
 async function dcGet(url){try{if(!DCOK.test(url)||!self.caches)return;const c=await caches.open('mappe-data');const r=await c.match(url);return r?await r.json():undefined}catch(e){}}
 async function geoJ(url,to){try{const j=await geoJraw(url,to);dcPut(url,j);return j}catch(e){const c=await dcGet(url);if(c!==undefined)return c;throw e}}
-const UA='Mappe/1.9.11 (app Android personale; it.mappe.app)';
+const UA='Mappe/1.9.13 (app Android personale; it.mappe.app)';
 const NOM_GAP=1100;let nomLast=0,nomQ=Promise.resolve();
 /* Nominatim: massimo 1 richiesta al secondo (policy d'uso), le altre restano in coda */
 function nomGate(){const p=nomQ.then(()=>new Promise(r=>setTimeout(r,Math.max(0,nomLast+NOM_GAP-Date.now())))).then(()=>{nomLast=Date.now()});nomQ=p.catch(()=>{});return p}
@@ -631,11 +631,15 @@ const stCore=t=>normQ(t).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().r
 const stSame=(a,b)=>{a=stCore(a);b=stCore(b);return !!a&&!!b&&(a===b||a.includes(b)||b.includes(a))};
 const cityOk=(c,rest)=>!rest||(!!c&&(normQ(c).includes(normQ(rest))||normQ(rest).includes(normQ(c))));
 async function osmCivic(road,num,bbox,rest){const d=String(num).match(/^\d+/);if(!d)return[];
- const flt='["addr:street"~"^'+reEsc(road)+'$",i]["addr:housenumber"~"^0*'+d[0]+'([^0-9]|$)"]';
- const pick=j=>(j.elements||[]).filter(el=>el.tags&&civNorm(el.tags['addr:housenumber'])===civNorm(num)).map(el=>({lat:el.lat!=null?el.lat:(el.center&&el.center.lat),lon:el.lon!=null?el.lon:(el.center&&el.center.lon),street:el.tags['addr:street'],hn:el.tags['addr:housenumber'],city:el.tags['addr:city']||'',postcode:el.tags['addr:postcode']||'',district:'',osm:{t:el.type[0].toUpperCase(),id:el.id},src:'osm'})).filter(x=>x.lat!=null);
- let out=[];
- if(rest){try{out=pick(await overpass('[out:json][timeout:25];area["boundary"="administrative"]["name"~"^'+reEsc(rest)+'$",i]->.c;nwr'+flt+'(area.c);out center tags 20;'))}catch(e){if(!bbox)throw e}}
- if(!out.length&&bbox)out=pick(await overpass('[out:json][timeout:25];nwr'+flt+'('+bbox.map(v=>v.toFixed(5)).join(',')+');out center tags 20;'));
+ const flt='["addr:street"~"^'+reEsc(road)+'$",i]["addr:housenumber"]';
+ const mk=el=>({lat:el.lat!=null?el.lat:(el.center&&el.center.lat),lon:el.lon!=null?el.lon:(el.center&&el.center.lon),street:el.tags['addr:street'],hn:el.tags['addr:housenumber'],city:el.tags['addr:city']||'',postcode:el.tags['addr:postcode']||'',district:'',osm:{t:el.type[0].toUpperCase(),id:el.id},src:'osm'});
+ const all=j=>(j.elements||[]).filter(el=>el.tags&&el.tags['addr:housenumber']).map(mk).filter(x=>x.lat!=null);
+ let rows=[];
+ if(rest){try{rows=all(await overpass('[out:json][timeout:25];area["boundary"="administrative"]["name"~"^'+reEsc(rest)+'$",i]->.c;nwr'+flt+'(area.c);out center tags 400;'))}catch(e){if(!bbox)throw e}}
+ if(!rows.length&&bbox)rows=all(await overpass('[out:json][timeout:25];nwr'+flt+'('+bbox.map(v=>v.toFixed(5)).join(',')+');out center tags 400;'));
+ const out=rows.filter(x=>civNorm(x.hn)===civNorm(num));
+ const n0=+d[0],seen=new Set();
+ out.near=rows.filter(x=>/^\d+/.test(x.hn)&&!seen.has(x.hn)&&seen.add(x.hn)).sort((p,q)=>Math.abs(parseInt(p.hn)-n0)-Math.abs(parseInt(q.hn)-n0)).slice(0,4).map(x=>x.hn).sort((p,q)=>parseInt(p)-parseInt(q));
  return out}
 function civPlace(o){const p=normPhoton({geometry:{coordinates:[o.lon,o.lat]},properties:{name:(o.street?o.street+' ':'')+o.hn,osm_type:o.osm?o.osm.t:'',osm_id:o.osm?o.osm.id:undefined,osm_key:'place',osm_value:'house',street:o.street,housenumber:o.hn,postcode:o.postcode,city:o.city,district:o.district}});p.g='street';p.src=o.src;return p}
 const OVPS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];const OVP=OVPS[0];const ocache=new Map();
@@ -696,7 +700,7 @@ async function nearbyCat(c){let l=[];try{l=await withTO(netCat(c),16000)}catch(e
  const out=mergeLists(l,loc);if(!out.length)throw new Error('vuoto');catSave(c,out);return out}
 function hl(name,q){if(!q)return esc(name);const i=name.toLowerCase().indexOf(q.toLowerCase());if(i<0)return esc(name);return esc(name.slice(0,i))+'<b>'+esc(name.slice(i,i+q.length))+'</b>'+esc(name.slice(i+q.length))}
 function badges(p){if(p.g==='metro')return '<div class="bdg"><i style="background:#e0382d">'+ic(GLYPH.metro,18)+'</i></div>';if(p.g==='train')return '<div class="bdg"><i style="background:#3b6fdc">'+ic(GLYPH.train,13)+'</i></div>';if(p.g==='bus')return '<div class="bdg"><i style="background:#2e9e4f">'+ic(GLYPH.bus,13)+'</i></div>';return ''}
-function rowHTML(p,i,q,top){const sub=[p.civMiss==='chk'?'Verifico il civico…':p.civMiss==='off'?'Civico non verificabile offline':p.civMiss==='err'?'Civico non verificabile ora':p.civMiss?'Civico non presente nei dati':'',p.d!=null?fmtDist(p.d):'',p.g==='street'?(p.city||labelOf(p)):(p.val&&p.g!=='place'?labelOf(p)+(p.city?' · '+p.city:''):p.city||labelOf(p))].filter(Boolean).join(' · ');
+function rowHTML(p,i,q,top){const sub=[p.civMiss==='chk'?'Verifico il civico…':p.civMiss==='off'?'Civico non verificabile offline':p.civMiss==='err'?'Civico non verificabile ora':p.civMiss?'Civico non presente nei dati'+(p.civNear&&p.civNear.length?' (nei dati: '+p.civNear.join(', ')+')':''):'',p.d!=null?fmtDist(p.d):'',p.g==='street'?(p.city||labelOf(p)):(p.val&&p.g!=='place'?labelOf(p)+(p.city?' · '+p.city:''):p.city||labelOf(p))].filter(Boolean).join(' · ');
  return '<div class="row'+(top?' top':'')+'" data-i="'+i+'">'+gIc(p.g)+'<div class="rt"><div class="rn">'+hl(p.name,q)+'</div><div class="rs">'+esc(sub)+'</div>'+badges(p)+(top?'<button class="dirb" data-d="'+i+'">Indicazioni</button>':'')+'</div></div>'}
 function actionRows(q){const Q=q.charAt(0).toUpperCase()+q.slice(1);return '<div class="row" data-act="near"><div class="ic" style="background:#3b82f6">'+ic(GLYPH.pin,22)+'</div><div class="rt"><div class="rn"><b>'+esc(Q)+'</b></div><div class="rs">Cerca nei dintorni</div></div></div>'+
  '<div class="row" data-act="area"><div class="ic" style="background:#636366">'+ic(IC.search,22)+'</div><div class="rt"><div class="rn"><b>'+esc(Q)+'</b></div><div class="rs">Vicino all’area nella mappa</div></div></div>'}
@@ -883,7 +887,7 @@ async function suggest(q){q=(q||'').trim();abortSearch();const gen=SR.gen,ctl=SR
   else{const e=S.it.ph.find(p=>p.g==='street'&&p.bb&&stSame(p.name,civ.st));if(e)bb=[e.bb[3]-.004,e.bb[0]-.004,e.bb[1]+.004,e.bb[2]+.004]}
   const useArea=!bb&&civ.rest;if(!bb&&!useArea){const r=ref();bb=[r.lat-.15,r.lon-.2,r.lat+.15,r.lon+.2]}
   const l=await track('osm',withTO(osmCivic(road,civ.num,bb,useArea?civ.rest:''),9000));if(gen!==SR.gen)return[];
-  const ps=l.map(civPlace);ps.forEach(p=>{p.ver=true});em('ver',S.it.ver.concat(ps));return ps})();
+  S.near=l.near||[];const ps=l.map(civPlace);ps.forEach(p=>{p.ver=true});em('ver',S.it.ver.concat(ps));return ps})();
  const all=await Promise.allSettled([pTT,pPH,pST,pPG,pNOM,pOSM]);if(gen!==SR.gen)return;
  /* 3) esito: rete assente? civico non presente? */
  const prRes=['tt','ph'].map(n=>R[n]).filter(Boolean),anyOk=Object.values(R).some(r=>r.ok),netFail=prRes.length>0&&prRes.every(r=>!r.ok&&isNetFail(r.e));
@@ -891,7 +895,7 @@ async function suggest(q){q=(q||'').trim();abortSearch();const gen=SR.gen,ctl=SR
  if(!S.it.tile.length&&(S.offline||!(S.it.tt.length+S.it.ph.length+S.it.nom.length+S.it.ver.length)))S.it.tile=localText(q);
  let miss=false;
  if(civ&&!S.it.ver.some(c=>civNorm(c.hn)===civNorm(civ.num))){const checked=R.tt&&R.tt.ok&&R.osm&&R.osm.ok;miss=checked;
-  [].concat(S.it.tt,S.it.ph,S.it.nom,S.it.cache,S.it.pl,S.it.tile).forEach(p=>{if(p.g==='street'&&!p.hn)p.civMiss=checked?true:(S.offline?'off':'err')})}
+  [].concat(S.it.tt,S.it.ph,S.it.nom,S.it.cache,S.it.pl,S.it.tile).forEach(p=>{if(p.g==='street'&&!p.hn){p.civMiss=checked?true:(S.offline?'off':'err');if(checked&&S.near&&S.near.length)p.civNear=S.near}})}
  S.busy=false;paintSearch(S,true);
  /* 4) memoria: cache della ricerca + indice dei luoghi (per l'offline) */
  const net=[].concat(S.it.ver,S.it.tt,S.it.ph,S.it.nom).filter(p=>p.lat!=null);
@@ -1392,6 +1396,34 @@ async function trStopId(p){if(p._stopId)return p._stopId;
 /* Punto di innesto per feed ufficiali verificati (GTFS/JSON) di singoli gestori, es. Ferrotramviaria: ogni adattatore riceve il luogo e restituisce {list:[...]} nello stesso formato di Transitous, oppure null.
    Vuoto di proposito: finora nessun feed Ferrotramviaria con orari per fermata è verificabile (Transitous lo dà 404, il CSV regionale 2025 contiene solo origine/destinazione), e gli orari non si inventano. */
 const TR_EXTRA=[];
+/* Ferrotramviaria (Bari Nord): orari PROGRAMMATI dal dataset aperto «dati-trasporti» (derivato dal Punto di Accesso Nazionale, aggiornato ogni settimana, CORS aperto).
+   Schema: fermate[[id,nome,lat,lon,nap]], calendari[bit-string dal giorno validoDal], corse[[numero,nome,cat,route_type,passaggi[[i,arrivo_min,sosta,flag]],j]].
+   Nessun tempo reale e nessuna stima: se il file non è raggiungibile o non è valido, non si mostra nulla e resta il link al sito ufficiale. */
+const FNB_BASE='https://lordmarte-a669.github.io/dati-trasporti/';
+const FNB_OPS=[['FNB','Ferrotramviaria'],['FAL','Ferrovie Appulo Lucane'],['FDG','Ferrovie del Gargano'],['TI','Trenitalia']];const FNB_MEM={};
+async function fnbLoad(op){if(FNB_MEM[op])return FNB_MEM[op];
+ const ok=d=>d&&Array.isArray(d.fermate)&&Array.isArray(d.corse)&&Array.isArray(d.calendari)&&/^\d{4}-\d{2}-\d{2}/.test(String(d.validoDal||''));
+ const key='fnb|'+op,c=await KV.get(key).catch(()=>null);if(c&&ok(c.d)&&Date.now()-c.t<864e5){FNB_MEM[op]=c.d;return c.d}
+ try{const d=await netJ(FNB_BASE+'treni-'+op+'.json',{to:20000});if(!ok(d))throw new Error('fnb-schema');FNB_MEM[op]=d;KV.set(key,{t:Date.now(),d});return d}
+ catch(e){if(c&&ok(c.d)){FNB_MEM[op]=c.d;return c.d}throw e}}
+function fnbDeps(d,p,now,ag){
+ const near=[];d.fermate.forEach((f,i)=>{if(!f||f[2]==null||f[3]==null)return;const m=dM(p.lat,p.lon,f[2],f[3]);const nm=normQ(f[1]||''),pn=normQ(p.name||'');const same=nm&&pn&&(nm===pn||pn.includes(nm)||nm.includes(pn));if(m<(p.g==='bus'?60:260)||(same&&m<900))near.push({i,m})});
+ if(!near.length)return null;near.sort((a,b)=>a.m-b.m);const idx=new Set(near.filter(x=>x.m<=near[0].m+150).map(x=>x.i));
+ const [y,mo,da]=String(d.validoDal).slice(0,10).split('-').map(Number);const base=new Date(y,mo-1,da);const out=[];
+ const day0=new Date(now);day0.setHours(0,0,0,0);
+ d.corse.forEach(c=>{if(!Array.isArray(c))return;const pas=c[4],cal=d.calendari[c[5]];if(!Array.isArray(pas)||typeof cal!=='string')return;
+  pas.forEach((ps,pi)=>{if(!Array.isArray(ps)||!idx.has(ps[0])||pi===pas.length-1)return;if((ps[3]|0)&2)return;
+   const mins=(+ps[1]||0)+(+ps[2]||0);if(!isFinite(mins))return;
+   for(let off=-1;off<=2;off++){const sd=new Date(day0.getFullYear(),day0.getMonth(),day0.getDate()+off);const k=Math.round((sd-base)/864e5);
+    if(k<0||k>=cal.length||cal[k]!=='1')continue;const t=new Date(sd.getFullYear(),sd.getMonth(),sd.getDate(),0,mins).getTime();
+    if(t<now-60000||t>now+48*36e5)continue;const last=d.fermate[pas[pas.length-1][0]];
+    out.push({k:c[3]===3?'bus':'rail',dep:t,sch:t,delay:0,rt:false,canc:false,line:(c[2]&&c[2]!=='BUS'?c[2]+' ':'')+(c[0]&&c[0]!=='x'&&!/^x/.test(String(c[0]))?c[0]:''),head:last?last[1]:'',color:TRCOL[c[3]===3?'bus':'rail'],tcolor:'#ffffff',track:'',agency:ag||''})}})});
+ out.sort((a,b)=>a.dep-b.dep);return out}
+const inSouthIT=p=>p.lat>37.8&&p.lat<42.2&&p.lon>14.7&&p.lon<18.7;
+TR_EXTRA.push(async p=>{if(!inSouthIT(p)||(p.g!=='train'&&p.g!=='metro'&&p.g!=='bus'&&!isFerroZone(p)))return null;
+ const rs=await Promise.allSettled(FNB_OPS.map(async o=>{const d=await fnbLoad(o[0]);return fnbDeps(d,p,Date.now(),o[1])||[]}));
+ const L=[].concat(...rs.filter(r=>r.status==='fulfilled').map(r=>r.value)).sort((a,b)=>a.dep-b.dep).filter((x,i,A)=>A.findIndex(y=>y.dep===x.dep&&y.line===x.line&&y.head===x.head)===i);
+ if(!L.length)return null;return{list:L.slice(0,40),note:'Orari programmati (fonte: Punto di Accesso Nazionale, dataset dati-trasporti), senza tempo reale. Valgono salvo variazioni o scioperi.'}});
 const depKey=p=>'dep|'+p.lat.toFixed(4)+','+p.lon.toFixed(4);
 async function trDepartures(p){for(const ad of TR_EXTRA){try{const x=await ad(p);if(x&&x.list&&x.list.length){KV.set(depKey(p),{t:Date.now(),list:x.list});return x}}catch(e){}}
  const id=await trStopId(p);if(!id)return{none:true};
@@ -1417,7 +1449,7 @@ async function renderDeps(p){const el=$('#deps');if(!el||!isTransitPlace(p))retu
   if(fut.length){if(placeSel!==p||!$('#deps'))return;r={list:fut.map(x=>Object.assign({},x,{rt:false,delay:0})),saved:c.t}}else{$('#deps').innerHTML='<div class="sec" style="margin-top:16px">Prossime partenze</div><div class="card"><div class="krow" style="color:var(--sub)">Orari non raggiungibili ora.</div><div class="krow" id="depRetry"><span class="b">Riprova</span></div>'+ftRow(p)+'</div>';$('#depRetry').onclick=()=>{p._stopId=null;renderDeps(p)};return}}
  if(placeSel!==p||!$('#deps'))return;const box=$('#deps');
  if(r.none||!r.list.length){box.innerHTML='<div class="sec" style="margin-top:16px">Prossime partenze</div><div class="card"><div class="krow" style="color:var(--sub)">Nessun orario disponibile per questa '+(p.g==='bus'?'fermata':'stazione')+'. Non tutte le zone sono coperte dai dati.</div>'+ftRow(p)+'</div>';return}
- let n=8;const draw=()=>{box.innerHTML='<div class="between" style="margin-top:16px"><div class="sec" style="margin:0 4px">Prossime partenze</div><button class="chip" id="depRef">Aggiorna</button></div>'+(r.saved?'<div class="offb" style="padding:6px 4px">Offline · orari programmati salvati alle '+fmtTime(new Date(r.saved))+', senza tempo reale</div>':'')+'<div class="card" style="padding:0 14px">'+r.list.slice(0,n).map(depRow).join('')+(r.list.length>n?'<div class="krow" id="depMore"><span class="b">Mostra altre partenze</span></div>':'')+'</div>';
+ let n=8;const draw=()=>{box.innerHTML='<div class="between" style="margin-top:16px"><div class="sec" style="margin:0 4px">Prossime partenze</div><button class="chip" id="depRef">Aggiorna</button></div>'+(r.note&&!r.saved?'<div class="offb" style="padding:6px 4px;background:none;color:var(--sub)">'+esc(r.note)+'</div>':'')+(r.saved?'<div class="offb" style="padding:6px 4px">Offline · orari programmati salvati alle '+fmtTime(new Date(r.saved))+', senza tempo reale</div>':'')+'<div class="card" style="padding:0 14px">'+r.list.slice(0,n).map(depRow).join('')+(r.list.length>n?'<div class="krow" id="depMore"><span class="b">Mostra altre partenze</span></div>':'')+'</div>';
   $('#depRef').onclick=()=>renderDeps(p);const m=$('#depMore');if(m)m.onclick=()=>{n=Math.min(40,n+12);draw()}};draw()}
 
 /* ============ indicazioni ============ */
