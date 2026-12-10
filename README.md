@@ -131,3 +131,6 @@ Modifica `www/index.html` e rilancia `bash push.sh`.
 - Civico: la ricerca legge tutti i civici OSM della via; se quello cercato non esiste mostra «Civico non presente nei dati (nei dati: ...)» con i numeri reali più vicini. Via trovata anche quando TomTom risponde solo con intervalli.
 - Ferrotramviaria: orari programmati dal dataset aperto dati-trasporti (Punto di Accesso Nazionale), senza tempo reale; se non raggiungibile resta il link ufficiale.
 - Font: ultimi font:system-ui sostituiti con SF Pro.
+
+## Novità v1.9.15
+- **Font delle etichette**: corretto il generatore di glifi SF Pro sul telefono (usato quando la build non crea `/glyphs`): il carattere spazio faceva scartare tutto il blocco e le etichette non comparivano.

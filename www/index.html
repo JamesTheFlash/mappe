@@ -597,7 +597,7 @@ const DCOK=/photon\.komoot|overpass|maps\.mail\.ru|nominatim|wikipedia\.org|wiki
 async function dcPut(url,j){try{if(!DCOK.test(url)||!self.caches)return;const c=await caches.open('mappe-data');await c.put(url,new Response(JSON.stringify(j)));if(++dcN%40===0){const ks=await c.keys();ks.slice(0,Math.max(0,ks.length-500)).forEach(k=>c.delete(k))}}catch(e){}}
 async function dcGet(url){try{if(!DCOK.test(url)||!self.caches)return;const c=await caches.open('mappe-data');const r=await c.match(url);return r?await r.json():undefined}catch(e){}}
 async function geoJ(url,to){try{const j=await geoJraw(url,to);dcPut(url,j);return j}catch(e){const c=await dcGet(url);if(c!==undefined)return c;throw e}}
-const UA='Mappe/1.9.14 (app Android personale; it.mappe.app)';
+const UA='Mappe/1.9.15 (app Android personale; it.mappe.app)';
 const NOM_GAP=1100;let nomLast=0,nomQ=Promise.resolve();
 /* Nominatim: massimo 1 richiesta al secondo (policy d'uso), le altre restano in coda */
 function nomGate(){const p=nomQ.then(()=>new Promise(r=>setTimeout(r,Math.max(0,nomLast+NOM_GAP-Date.now())))).then(()=>{nomLast=Date.now()});nomQ=p.catch(()=>{});return p}
@@ -1845,7 +1845,7 @@ async function sfgBuild(name,s,e){const key=name+'|'+s;if(sfgCache[key])return s
  if(!sfgCv)sfgCv=document.createElement('canvas');const cv=sfgCv,ctx=cv.getContext('2d',{willReadFrequently:true});
  const enc=new TextEncoder(),st=[];pbB(st,1,Array.from(enc.encode(name)));pbB(st,2,Array.from(enc.encode(s+'-'+e)));
  if(s<1280||s===7680||s===8192||s===8448){for(let cp=s;cp<=e;cp++){if(cp<32||(cp>=127&&cp<160)||cp===173)continue;
-  const g=sfGlyph(ctx,cv,String.fromCodePoint(cp),font),a=[];pbN(a,1,cp);pbB(a,2,g.bm);pbN(a,3,g.w);pbN(a,4,g.h);pbN(a,5,pbZ(g.left));pbN(a,6,pbZ(g.top));pbN(a,7,g.adv);pbB(st,3,a)}}
+  const g=sfGlyph(ctx,cv,String.fromCodePoint(cp),font),a=[];pbN(a,1,cp);if(g.w&&g.h)pbB(a,2,g.bm);pbN(a,3,g.w);pbN(a,4,g.h);pbN(a,5,pbZ(g.left));pbN(a,6,pbZ(g.top));pbN(a,7,g.adv);pbB(st,3,a)}}
  const top=[];pbB(top,1,st);const buf=Uint8Array.from(top).buffer;sfgCache[key]=buf;return buf}
 maplibregl.addProtocol('sfg',async params=>{const m=/^sfg:\/\/([^/]+)\/(\d+)-(\d+)/.exec(params.url);if(!m)throw new Error('sfg');
  const buf=await sfgBuild(decodeURIComponent(m[1]).split(',')[0],+m[2],+m[3]);return{data:buf.slice(0)}});
