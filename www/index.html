@@ -483,13 +483,21 @@ async function checkGlyphs(){
  try{const r=await fetch(location.origin+'/glyphs/SF-Pro-Text-Semibold/0-255.pbf');if(r.ok&&(await r.arrayBuffer()).byteLength>100)GLY_OK=true}catch(e){}
  if(!GLY_OK){try{const L=await Promise.all(MAPFONTS.map(f=>document.fonts.load('24px "'+f+'"','Aa')));GLY_RT=L.every(a=>a&&a.length>0)}catch(e){}}
  if(GLY_OK||GLY_RT){FB_B='SF-Pro-Text-Semibold';FB_R='SF-Pro-Text-Semibold';FB_I='SF-Pro-Text-SemiboldItalic';FB_RD='SF-Pro-Text-Medium';FB_PO='SF-Pro-Text-Semibold';FB_PL='SF-Pro-Text-Semibold';FB_CT='SF-Pro-Display-Semibold';FB_RG='SF-Pro-Display-Bold';FB_BG='SF-Pro-Text-Bold'}}
+
+/* verdi di Apple per zoom: interpolate di zoom al livello più alto, con match per classe in ogni passo */
+function LCZ(P){const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),fx=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+ const at=(pts,z)=>{if(z<=pts[0][0])return pts[0][1];for(let k=1;k<pts.length;k++){if(z<=pts[k][0]){const[a,ca]=pts[k-1],[b,cb]=pts[k],t=(z-a)/(b-a),A=hx(ca),B=hx(cb);return fx(A.map((v,n)=>v+(B[n]-v)*t))}}return pts[pts.length-1][1]};
+ const W=[[5,'#2D6866'],[9,'#2B625F'],[12,'#285F5E'],[14,'#265A58']],G=[[5,'#4E7864'],[7,'#4A7460'],[9,'#436D57'],[11,'#35645F'],[13,'#2C5F5E'],[15,'#265859']],S=[[9,'#777662'],[13,P.sand]];
+ const out=['interpolate',['linear'],['zoom']];
+ [5,7,9,11,12,13,14,15].forEach(z=>{out.push(z,['match',['get','class'],'wood',at(W,z),['grass','farmland'],at(G,z),'wetland',P.wetland,'sand',at(S,z),'ice',P.ice,at(G,z)])});
+ return out}
 function buildStyle(base){
  const P=PAL[THEME],SRC='openmaptiles',L=[];const add=o=>{L.push(o);return o};
  const nm=['coalesce',['get','name:it'],['get','name']];const Z=['zoom'];
  const lin=(...a)=>['interpolate',['linear'],Z,...a];
  add({id:'bg',type:'background',paint:{'background-color':lin(12,P.land,17,P.landHi)}});
  add({id:'sat',type:'raster',source:'sat',layout:{visibility:'none'}});
- add({id:'landcover',type:'fill',source:SRC,'source-layer':'landcover',paint:{'fill-color':THEME==='dark'?['match',['get','class'],'wood',lin(5,'#2D6866',9,'#2B625F',12,'#285F5E',14,'#265A58'),['grass','farmland'],lin(5,'#4E7864',7,'#4A7460',9,'#436D57',11,'#35645F',13,'#2C5F5E',15,'#265859'),'wetland',P.wetland,'sand',lin(9,'#777662',13,P.sand),'ice',P.ice,P.grass]:['match',['get','class'],'wood',P.wood,'grass',P.grass,'farmland',P.farm,'wetland',P.wetland,'sand',P.sand,'ice',P.ice,P.grass],'fill-opacity':lin(6,.75,12,1)}});
+ add({id:'landcover',type:'fill',source:SRC,'source-layer':'landcover',paint:{'fill-color':THEME==='dark'?LCZ(P):['match',['get','class'],'wood',P.wood,'grass',P.grass,'farmland',P.farm,'wetland',P.wetland,'sand',P.sand,'ice',P.ice,P.grass],'fill-opacity':lin(6,.75,12,1)}});
   add({id:'landcover-lo',type:'fill',source:SRC,'source-layer':'landcover',maxzoom:12.5,paint:{'fill-color':['match',['get','class'],'wood','#2B625F',['grass','farmland'],'#436D57','wetland','#2F5C62','sand','#777662','ice','#6f8db1','#436D57'],'fill-opacity':THEME==='dark'?lin(4,1,9,.92,12.5,0):0}});
 add({id:'landuse',type:'fill',source:SRC,'source-layer':'landuse',filter:['in',['get','class'],['literal',['residential','suburb','neighbourhood','retail','commercial','industrial','cemetery','hospital','school','university','college','pitch','playground','stadium']]],paint:{'fill-color':['match',['get','class'],'residential',P.res,'suburb',P.res,'neighbourhood',P.res,'retail',P.retail,'commercial',P.retail,'industrial',P.indus,'cemetery',P.grass,'hospital',P.hosp,'school',P.purple,'university',P.purple,'college',P.purple,'pitch',P.pitch,'playground',P.pitch,'stadium',P.pitch,P.res],'fill-opacity':lin(7,0,10,.75,16,.65)}});
  add({id:'park',type:'fill',source:SRC,'source-layer':'park',paint:{'fill-color':P.park,'fill-opacity':.95}});
