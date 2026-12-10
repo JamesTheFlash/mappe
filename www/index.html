@@ -23,12 +23,14 @@ svg{display:block}
 #map{position:absolute;inset:0}
 .maplibregl-ctrl-attrib,.maplibregl-ctrl-logo{display:none!important}
 .maplibregl-ctrl-top-left{top:calc(var(--sat) + 6px)!important;left:12px!important}
-.maplibregl-ctrl-scale{background:transparent!important;border:2px solid #fff!important;border-top:0!important;color:#fff!important;font-size:11px;text-shadow:0 0 3px #000;margin:0!important;height:12px;line-height:10px;opacity:0;transition:opacity .25s}
-body.hi .maplibregl-ctrl-scale{opacity:1}
+.maplibregl-ctrl-scale{background:transparent!important;border:2px solid #fff!important;border-top:0!important;color:#fff!important;font-size:11px;text-shadow:0 0 3px #000;margin:0!important;height:12px;line-height:10px;opacity:0;transition:opacity .45s}
+body.zm .maplibregl-ctrl-scale{opacity:1}
 #ctl{position:absolute;right:12px;top:calc(var(--sat) + 10px);width:46px;border-radius:14px;background:var(--glass);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);z-index:10;display:flex;flex-direction:column;overflow:hidden}
 #ctl button{height:44px;display:grid;place-items:center;color:#fff}
 @media (prefers-color-scheme:light){#ctl button,#compass{color:#1c1c1e}}
-#compass{position:absolute;right:12px;top:calc(var(--sat) + 154px);width:46px;height:46px;border-radius:23px;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:none;place-items:center;color:#fff;z-index:10}
+#compass{position:absolute;right:12px;top:calc(var(--sat) + 154px);width:46px;height:46px;border-radius:23px;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:grid;place-items:center;color:#fff;z-index:10}
+#compass svg{position:absolute;inset:0;width:46px;height:46px;transition:transform .08s linear}
+#compass::after{content:'N';position:absolute;inset:0;display:grid;place-items:center;font:600 16px/1 SFT,system-ui,sans-serif;color:inherit;pointer-events:none}
 #compass.on{display:grid}
 #btn3d{font:700 15px/1 SFT,system-ui,sans-serif;letter-spacing:.2px}
 #btn3d.on{color:#4c9aff}
@@ -70,9 +72,8 @@ body.hi .maplibregl-ctrl-scale{opacity:1}
 #sv .svk em{font-style:normal;opacity:.7;padding:0 8px 0 10px}
 #sv .svk button{height:34px;min-width:44px;padding:0 10px;border-radius:17px;color:#fff;font-size:14px;font-weight:600}
 #sv .svk button.on{background:#3b82f6}
-#legal{display:none!important}
 
-#legal{position:absolute;right:0;left:0;text-align:right;padding-right:14px;font-size:14px;color:#aeb4d6;z-index:5;text-shadow:0 0 4px rgba(0,0,0,.45);transition:bottom .35s cubic-bezier(.2,.8,.2,1);pointer-events:none;white-space:nowrap}
+#legal{position:absolute;right:0;left:0;text-align:right;padding-right:14px;font-size:14px;color:#b2c1d4;z-index:5;text-shadow:0 0 4px rgba(0,0,0,.45);transition:bottom .35s cubic-bezier(.2,.8,.2,1);pointer-events:none;white-space:nowrap}
 #legal a{pointer-events:auto;padding:0 8px;border-left:1px solid rgba(174,180,214,.45)}
 #legal a:first-child{border:0}
 #sheet{position:absolute;left:0;right:0;bottom:0;height:calc(100% - 56px - var(--sat));background:var(--sheet);border-radius:20px 20px 0 0;box-shadow:0 -2px 24px rgba(0,0,0,.35);z-index:20;display:flex;flex-direction:column;touch-action:none;transition:transform .38s cubic-bezier(.2,.8,.2,1);will-change:transform}
@@ -181,7 +182,7 @@ body.hi .maplibregl-ctrl-scale{opacity:1}
 #clip.on{display:flex}#clip span{flex:1}#clip b{display:block;font-size:15px}#clip small{color:var(--sub);font-size:12px}
 #clip button{color:var(--blue);font-weight:700;font-size:16px;padding:6px 8px}
 .me{width:24px;height:24px;position:relative}
-.me .dot{position:absolute;inset:2px;border-radius:50%;background:#3b82f6;border:3.5px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.45)}
+.me .dot{position:absolute;inset:2px;border-radius:50%;background:#3c83f9;border:3.5px solid #c5c6c8;box-shadow:0 1px 6px rgba(0,0,0,.45)}
 .me .pulse{position:absolute;inset:-14px;border-radius:50%;background:rgba(59,130,246,.35);animation:pl 2s ease-out infinite}
 .me .cone{display:none;position:absolute;left:-26px;top:-26px;width:76px;height:76px;background:conic-gradient(from -32deg,rgba(59,130,246,.75),transparent 64deg);border-radius:50%;-webkit-mask:radial-gradient(circle,transparent 11px,#000 12px);mask:radial-gradient(circle,transparent 11px,#000 12px);transform:rotate(var(--h,0deg))}
 .me.hd .cone{display:block}
@@ -343,7 +344,7 @@ button:active{transform:scale(.96)}
     <button id="btn3d" aria-label="Vista 3D">3D</button>
   </div>
   <button id="compass" aria-label="Bussola"></button>
-  <div id="legal" hidden></div>
+  <div id="legal"><a data-l="privacy">Privacy</a><a data-l="termini">Termini</a><a data-l="legali">Informazioni legali</a><a data-l="immagini">Immagini</a></div>
   <div id="navtop"></div>
   <button id="recenter">Ricentra</button>
   <div id="sheet"><div class="grab"><i></i></div><div id="head"></div><div id="body"></div></div>
@@ -1799,14 +1800,14 @@ $('#btnLoc').onclick=()=>{if(!me){toast('Posizione non disponibile','Attendo il 
 
 /* ============ tipo di mappa, legale ============ */
 $('#btnType').innerHTML=ic(IC.mapic,28);setLoc(0);
-$('#compass').innerHTML='<svg viewBox="0 0 24 24" width="30" height="30"><path d="'+IC.comp+'" fill="#ff453a"/><path d="'+IC.compB+'" fill="currentColor"/></svg>';
+$('#compass').innerHTML='<svg viewBox="0 0 46 46">'+(function(){let t='';for(let i=1;i<24;i++){const a=i*Math.PI/12,c=Math.cos(a),n=Math.sin(a),r1=i%6?19.6:18.6,r2=22;t+='<line x1="'+(23+r1*n).toFixed(2)+'" y1="'+(23-r1*c).toFixed(2)+'" x2="'+(23+r2*n).toFixed(2)+'" y2="'+(23-r2*c).toFixed(2)+'" stroke="currentColor" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>'}return t})()+'<path d="M23 3.2 19.6 9.4h6.8z" fill="#f84d3b"/></svg>';
 $('#compass').onclick=()=>map.easeTo({bearing:0,pitch:0,duration:500});
 $('#btn3d').onclick=()=>{if(map.getPitch()>5)map.easeTo({pitch:0,duration:600});else map.easeTo({pitch:62,zoom:Math.max(map.getZoom(),16),duration:900})};
 function applyType(t){mapType=t;const vis=(id,v)=>{if(map.getLayer(id))map.setLayoutProperty(id,'visibility',v?'visible':'none')};vis('sat',t==='sat');BASEIDS.forEach(id=>vis(id,t!=='sat'));
  ROADIDS.forEach(id=>{if(!map.getLayer(id))return;const op=t==='sat'?.55:t==='trans'&&id!=='c-hwy'&&id!=='f-hwy'?.55:1;map.setPaintProperty(id,'line-opacity',op)});
  vis('rail-t',t==='trans');vis('rail',t!=='trans')}
 $('#btnType').onclick=()=>{const m=$('#modal');const th={std:THEME==='dark'?'linear-gradient(135deg,#33605c,#3c4c63 55%,#27357c)':'linear-gradient(135deg,#c8e5b5,#ebe7df 55%,#9fc9ee)',trans:'linear-gradient(135deg,#344152,#3c4c63),repeating-linear-gradient(45deg,#dfe3ff 0 2px,transparent 2px 10px)',sat:'linear-gradient(135deg,#27402b,#5a5240 50%,#1c3558)'};
- m.innerHTML='<div class="mb"><div class="between"><div class="title">Tipo di mappa</div><button class="xbtn" id="mx">'+ic(IC.x,18)+'</button></div><div class="mtypes">'+[['std','Standard'],['trans','Trasporti'],['sat','Satellite']].map(([k,n])=>'<button class="mt'+(mapType===k?' on':'')+'" data-t="'+k+'"><i style="background:'+th[k]+'"></i>'+n+'</button>').join('')+'</div><button class="offopen" id="offOpen">Mappe offline</button><button class="offopen" id="updOpen" style="margin-top:10px">Controlla aggiornamenti</button><p id=\"fontSt\" style=\"margin:12px 2px 0;font-size:12px;opacity:.6\"></p></div>';m.classList.add('on');$('#updOpen').onclick=()=>{m.classList.remove('on');checkUpdate(true)};$('#keyOpen').onclick=openKeys;$('#fontSt').textContent='Font etichette mappa: '+(GLY_OK?'SF Pro (inclusi nell’app)':GLY_RT?'SF Pro (generati sul telefono)':'Noto Sans (SF Pro non caricato)');
+ m.innerHTML='<div class="mb"><div class="between"><div class="title">Tipo di mappa</div><button class="xbtn" id="mx">'+ic(IC.x,18)+'</button></div><div class="mtypes">'+[['std','Standard'],['trans','Trasporti'],['sat','Satellite']].map(([k,n])=>'<button class="mt'+(mapType===k?' on':'')+'" data-t="'+k+'"><i style="background:'+th[k]+'"></i>'+n+'</button>').join('')+'</div><button class="offopen" id="offOpen">Mappe offline</button><button class="offopen" id="updOpen" style="margin-top:10px">Controlla aggiornamenti</button><p id=\"fontSt\" style=\"margin:12px 2px 0;font-size:12px;opacity:.6\"></p></div>';m.classList.add('on');$('#updOpen').onclick=()=>{m.classList.remove('on');checkUpdate(true)};{const ko=$('#keyOpen');if(ko&&typeof openKeys==='function')ko.onclick=openKeys}$('#fontSt').textContent='Font etichette mappa: '+(GLY_OK?'SF Pro (inclusi nell’app)':GLY_RT?'SF Pro (generati sul telefono)':'Noto Sans (SF Pro non caricato)');
  $('#offOpen').onclick=openOffline;$('#mx').onclick=()=>m.classList.remove('on');m.onclick=e=>{if(e.target===m)m.classList.remove('on')};$$('.mt',m).forEach(b=>b.onclick=()=>{applyType(b.dataset.t);m.classList.remove('on')})};
 $$('#legal a').forEach(a=>a.onclick=()=>{const k=a.dataset.l;const t={privacy:['Privacy','Questa app non usa account né cookie. Posizione e ricerche restano sul tuo dispositivo; per ricerche, percorsi e dettagli vengono inviate richieste ai servizi pubblici Photon, Valhalla, Overpass e Open-Meteo.'],termini:['Termini','Servizio dimostrativo basato su dati e server pubblici gratuiti, soggetti a limiti d’uso. Non usare per la guida senza prestare attenzione alla strada.'],legali:['Informazioni legali','Dati mappa © OpenStreetMap contributors · Tile vettoriali OpenFreeMap · Rilievo Mapzen/AWS Terrain Tiles · Ricerca Photon (Komoot) · Percorsi Valhalla · Quote Open-Meteo.'],immagini:['Immagini','Immagini satellitari: Esri, Maxar, Earthstar Geographics e community GIS.']}[k];alertBox(t[0],t[1])});
 
@@ -1936,6 +1937,7 @@ async function init(){
  map.on('rotate',()=>{const b=map.getBearing(),p=map.getPitch();const cp=$('#compass');cp.classList.toggle('on',Math.abs(b)>1||p>1);cp.firstChild.style.transform='rotate('+(-b)+'deg)';updCone()});
  map.on('pitch',()=>{$('#compass').classList.toggle('on',Math.abs(map.getBearing())>1||map.getPitch()>1);$('#btn3d').classList.toggle('on',map.getPitch()>5)});
  map.on('zoom',()=>document.body.classList.toggle('hi',map.getZoom()>=15));
+ let zmT=0;map.on('zoomstart',()=>{clearTimeout(zmT);document.body.classList.add('zm')});map.on('zoomend',()=>{clearTimeout(zmT);zmT=setTimeout(()=>document.body.classList.remove('zm'),1200)});
  map.on('moveend',()=>{if(!me)store.set('last',{c:[map.getCenter().lng,map.getCenter().lat],z:map.getZoom()})});
  let lastTap=0;
  const onTap=e=>{if(Date.now()-lastTap<400)return;lastTap=Date.now();
