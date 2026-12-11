@@ -1158,7 +1158,7 @@ function photosFor(p){if(p.photos)return Promise.resolve(p.photos);
   try{if(/^https?:/i.test(t.image||''))add(t.image);
    const cm=t.wikimedia_commons||'';if(/^File:/i.test(cm))add('https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(cm.slice(5))+'?width=800');
    const w=p.wiki;
-   if(w&&w.title){try{const j=await wjson('https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=900&titles='+encodeURIComponent(w.title));const pg=Object.values((j.query&&j.query.pages)||{})[0];if(pg&&pg.thumbnail)add(pg.thumbnail.source)}catch(e){}}
+   if(w&&w.title){try{const j=await wjson('https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail%7Cname&pithumbsize=900&titles='+encodeURIComponent(w.title));const pg=Object.values((j.query&&j.query.pages)||{})[0];if(pg&&pg.thumbnail&&lmwOk(pg))add(pg.thumbnail.source)}catch(e){}}
    const land=w||t.wikidata||t.wikipedia||t.tourism==='attraction'||t.historic||t.tourism==='museum'||/attraction|museum|monument|castle|church|park/.test(p.val||'');
    if(land){try{const j=await wjson('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggsnamespace=6&ggsprimary=all&ggsradius='+(w?400:150)+'&ggscoord='+p.lat.toFixed(5)+'%7C'+p.lon.toFixed(5)+'&ggslimit=16&prop=imageinfo&iiprop=url%7Cmime&iiurlwidth=800');
      Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>(a.index||0)-(b.index||0)).forEach(pg=>{const ii=pg.imageinfo&&pg.imageinfo[0];if(ii&&/^image\/(jpeg|png|webp)$/.test(ii.mime||'')&&!/map|logo|plan|diagram|svg|stemma/i.test(pg.title))add(ii.thumburl||ii.url)})}catch(e){}}
@@ -2088,6 +2088,11 @@ function openStreetView(p){const el=$('#sv'),k=1.8;
 
 /* monumenti con mini icona (foto da Wikipedia) */
 const LMFLAG=/flag|bandier|stemma|gonfalone|coat[_ ]of|emblem|wappen|escudo|logo/i;
+/* cartine di localizzazione/mappe (spesso SVG, es. "Andria in Italy.svg") non sono né bandiere né foto del luogo */
+const LMBAD=/\b(map|maps|mappa|mappe|carta|cartina|locator|location|localizzazione|posizione|ubicazione|blank|topographic|relief|piantina)\b|\bin (italy|italia|apulia|puglia|europe|europa)\b/i;
+function lmwName(pg){let n=pg&&pg.pageimage||'';try{n=decodeURIComponent(n)}catch(e){}return n}
+function lmwOk(pg){const raw=lmwName(pg),n=raw.replace(/[_.\-]+/g,' ');let src=(pg&&pg.thumbnail&&pg.thumbnail.source)||'';try{src=decodeURIComponent(src)}catch(e){}
+ if(LMBAD.test(n))return false;const svg=/\.svg$/i.test(raw)||/\.svg\//i.test(src);if(svg&&!LMFLAG.test(n))return false;return true}
 const LMW={cache:new Map(),mk:new Map(),last:null,tm:0,poif:null};
 async function lmwFetch(){if(view==='nav')return;const c=map.getCenter(),b=map.getBounds();const rad=Math.min(10000,Math.max(600,dM(c.lat,c.lng,b.getNorth(),b.getEast())));
  if(LMW.last&&dM(c.lat,c.lng,LMW.last.lat,LMW.last.lon)<LMW.last.r*.35&&rad<=LMW.last.r*1.25)return;
@@ -2095,7 +2100,7 @@ async function lmwFetch(){if(view==='nav')return;const c=map.getCenter(),b=map.g
  const pts=[[c.lat+dm,c.lng-dl],[c.lat+dm,c.lng+dl],[c.lat-dm,c.lng-dl],[c.lat-dm,c.lng+dl]];
  await Promise.all(pts.map(async q=>{try{const u='https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord='+q[0].toFixed(5)+'%7C'+q[1].toFixed(5)+'&ggsradius='+Math.round(Math.min(10000,rad*.75))+'&ggslimit=50&prop=pageimages%7Cpageviews%7Ccoordinates&piprop=thumbnail%7Cname&pithumbsize=160&pilimit=50&pvipdays=30&colimit=50&coprimary=primary';
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);const r=await fetch(u,{signal:ac.signal});clearTimeout(t);const j=await r.json();
-  Object.values((j.query&&j.query.pages)||{}).forEach(pg=>{const co=pg.coordinates&&pg.coordinates[0];if(!co||!pg.thumbnail)return;const v=Object.values(pg.pageviews||{}).reduce((a,x)=>a+(x||0),0);LMW.cache.set(pg.pageid,{id:pg.pageid,title:pg.title.replace(/\s*\(.*\)\s*$/,''),lat:co.lat,lon:co.lon,img:pg.thumbnail.source,v,flag:LMFLAG.test(pg.pageimage||'')||/\.svg\//i.test(pg.thumbnail.source)})})}catch(e){LMW.last=null}}))}
+  Object.values((j.query&&j.query.pages)||{}).forEach(pg=>{const co=pg.coordinates&&pg.coordinates[0];if(!co||!pg.thumbnail||!lmwOk(pg))return;const v=Object.values(pg.pageviews||{}).reduce((a,x)=>a+(x||0),0);LMW.cache.set(pg.pageid,{id:pg.pageid,title:pg.title.replace(/\s*\(.*\)\s*$/,''),lat:co.lat,lon:co.lon,img:pg.thumbnail.source,v,flag:LMFLAG.test(lmwName(pg).replace(/[_.\-]+/g,' '))})})}catch(e){LMW.last=null}}))}
 /* il luogo selezionato ha già il suo pin: niente secondo marker con lo stesso nome (es. "Bari" + "BARI") */
 const isCity=pl=>!!pl&&(pl.key==='place'||pl.key==='boundary');
 function lmwFlagFor(pl){if(!pl||pl.custom)return null;const R=isCity(pl)?40000:400,n=normQ(pl.name);let b=null,bd=1e9;LMW.cache.forEach(f=>{if(normQ(f.title)===n){const d=dM(pl.lat,pl.lon,f.lat,f.lon);if(d<R&&d<bd){b=f;bd=d}}});return b}
@@ -2104,8 +2109,8 @@ function lmwIsSel(p){return !!placeSel&&lmwFlagFor(placeSel)===p}
 async function lmwLookup(pl){if(!pl||pl.custom||pl._wk)return;pl._wk=1;
  try{const u='https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch='+encodeURIComponent(pl.name)+'&gsrlimit=6&prop=pageimages%7Cpageviews%7Ccoordinates&piprop=thumbnail%7Cname&pithumbsize=160&pilimit=6&pvipdays=30&colimit=6&coprimary=primary';
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);const j=await(await fetch(u,{signal:ac.signal})).json();clearTimeout(t);
-  Object.values((j.query&&j.query.pages)||{}).forEach(pg=>{const co=pg.coordinates&&pg.coordinates[0];if(!co||!pg.thumbnail)return;const v=Object.values(pg.pageviews||{}).reduce((a,x)=>a+(x||0),0);
-   if(!LMW.cache.has(pg.pageid))LMW.cache.set(pg.pageid,{id:pg.pageid,title:pg.title.replace(/\s*\(.*\)\s*$/,''),lat:co.lat,lon:co.lon,img:pg.thumbnail.source,v,flag:LMFLAG.test(pg.pageimage||'')||/\.svg\//i.test(pg.thumbnail.source)})})}catch(e){}}
+  Object.values((j.query&&j.query.pages)||{}).forEach(pg=>{const co=pg.coordinates&&pg.coordinates[0];if(!co||!pg.thumbnail||!lmwOk(pg))return;const v=Object.values(pg.pageviews||{}).reduce((a,x)=>a+(x||0),0);
+   if(!LMW.cache.has(pg.pageid))LMW.cache.set(pg.pageid,{id:pg.pageid,title:pg.title.replace(/\s*\(.*\)\s*$/,''),lat:co.lat,lon:co.lon,img:pg.thumbnail.source,v,flag:LMFLAG.test(lmwName(pg).replace(/[_.\-]+/g,' '))})})}catch(e){}}
 function wikiSnap(pl){if(!pl||pl.custom||!isCity(pl))return false;const f=lmwFlagFor(pl);if(!f||(pl.lat===f.lat&&pl.lon===f.lon))return false;pl.lat=f.lat;pl.lon=f.lon;return true}
 function lmwFlagPin(){if(!placeSel||view!=='place')return;const f=lmwFlagFor(placeSel);if(f&&pinMarker&&!pinMarker._fp)showPin(placeSel)}
 function lmwClear(){LMW.mk.forEach(m=>m.remove());LMW.mk.clear();try{if(LMW.poif)map.setFilter('poi',LMW.poif)}catch(e){}}
